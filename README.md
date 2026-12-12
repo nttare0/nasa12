@@ -1,6 +1,6 @@
 # NASA Explorer
 
-A web application that explores NASA's amazing content using the NASA API — rebuilt with **Svelte 5** and Vite.
+A web application that explores NASA's amazing content using the NASA API — built with **Svelte 5**, Vite, **Tailwind CSS v4**, and **shadcn-svelte** UI components.
 
 ## Features
 
@@ -41,12 +41,20 @@ The production build is output to `dist/` as a static site you can deploy anywhe
 ```
 src/
   App.svelte                  — shell, hash routing, API key state
-  app.css                     — global design system (dark space theme)
+  app.css                     — Tailwind entry + shadcn-svelte theme tokens (dark space theme)
   lib/
     api.js                    — NASA API client
-    utils.js                  — date / number formatting helpers
+    utils.js                  — cn() helper + date / number formatting
     components/               — Header, ApiKeyBar, Starfield, states, Footer
+    components/ui/            — shadcn-svelte components (button, card, input, badge, …)
     sections/                 — Apod, Gallery, Mars, NEO sections
+components.json               — shadcn-svelte configuration
+```
+
+The UI is styled with [shadcn-svelte](https://www.shadcn-svelte.com/) components on top of Tailwind CSS v4. Add more components with:
+
+```bash
+npx shadcn-svelte@latest add <component>
 ```
 
 ## Navigation

@@ -3,6 +3,12 @@
   import { fetchApod } from '../api.js';
   import { todayStr, addDays, formatDisplayDate, APOD_MIN_DATE } from '../utils.js';
   import States from '../components/States.svelte';
+  import { Button } from '$lib/components/ui/button/index.js';
+  import { Badge } from '$lib/components/ui/badge/index.js';
+  import { Kbd } from '$lib/components/ui/kbd/index.js';
+  import ChevronLeftIcon from '@lucide/svelte/icons/chevron-left';
+  import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
+  import ExternalLinkIcon from '@lucide/svelte/icons/external-link';
 
   let { initialDate = null, onDateChange = null } = $props();
 
@@ -54,10 +60,12 @@
 </script>
 
 <section class="section" aria-labelledby="apod-heading">
-  <header class="section-header">
+  <header class="mb-7 max-w-2xl">
     <p class="eyebrow">Featured · Astronomy Picture of the Day</p>
-    <h1 id="apod-heading" class="section-title">Today's Image</h1>
-    <p class="section-desc">
+    <h1 id="apod-heading" class="mb-3 font-heading text-3xl font-bold tracking-tight text-balance sm:text-4xl lg:text-5xl">
+      Today's Image
+    </h1>
+    <p class="text-base leading-relaxed text-muted-foreground sm:text-lg">
       A different image or photograph of our fascinating universe is featured each day,
       along with a brief explanation written by a professional astronomer.
     </p>
@@ -68,7 +76,7 @@
   {:else if status === 'error'}
     <States kind="error" text={errorMsg} onRetry={() => load(currentDate)} />
   {:else if apod}
-    <article class="glass apod-hero">
+    <article class="apod-hero">
       <div class="apod-media">
         {#if apod.media_type === 'video'}
           <iframe
@@ -81,43 +89,61 @@
           <img src={apod.url} alt={apod.title || 'Astronomy Picture of the Day'} loading="eager" />
         {/if}
         <div class="apod-caption">
-          <time class="apod-date-chip" datetime={apod.date}>{formatDisplayDate(apod.date)}</time>
+          <time
+            class="rounded-full border border-white/20 bg-black/45 px-2.5 py-1 font-mono text-xs text-white backdrop-blur-md"
+            datetime={apod.date}
+          >
+            {formatDisplayDate(apod.date)}
+          </time>
           {#if apod.copyright}
-            <span class="apod-credit">Credit: {apod.copyright}</span>
+            <span class="text-right text-xs italic text-white/75">Credit: {apod.copyright}</span>
           {/if}
         </div>
       </div>
 
-      <div class="apod-body">
-        <h2 class="apod-title">{apod.title || 'Untitled'}</h2>
-        <p class="apod-text">{apod.explanation || 'No description available.'}</p>
-        <div class="apod-actions">
+      <div class="flex flex-col gap-4 p-7 max-sm:p-5">
+        <h2 class="font-heading text-2xl font-bold tracking-tight text-balance">
+          {apod.title || 'Untitled'}
+        </h2>
+        <p class="flex-1 text-sm leading-8 text-surface-foreground">
+          {apod.explanation || 'No description available.'}
+        </p>
+        <div class="flex flex-col gap-2.5 border-t border-border pt-4">
           {#if apod.media_type === 'image'}
-            <a class="btn btn-primary" href={apod.hdurl || apod.url} target="_blank" rel="noopener noreferrer">
+            <Button class="w-full" href={apod.hdurl || apod.url} target="_blank" rel="noopener noreferrer">
               View full size
-            </a>
+              <ExternalLinkIcon class="size-4" />
+            </Button>
           {/if}
-          <a class="btn btn-ghost" href={apod.url} target="_blank" rel="noopener noreferrer">
+          <Button variant="outline" class="w-full" href={apod.url} target="_blank" rel="noopener noreferrer">
             Visit NASA
-          </a>
+            <ExternalLinkIcon class="size-4" />
+          </Button>
         </div>
       </div>
     </article>
 
-    <nav class="glass apod-nav" aria-label="Browse previous and next images">
-      <button type="button" class="nav-arrow" onclick={prev} disabled={isMin} aria-label="Previous day">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 18 9 12 15 6" /></svg>
+    <nav
+      class="glass mb-3 flex items-center justify-between gap-3.5 p-4 max-sm:flex-wrap max-sm:justify-center"
+      aria-label="Browse previous and next images"
+    >
+      <Button variant="outline" onclick={prev} disabled={isMin} aria-label="Previous day">
+        <ChevronLeftIcon class="size-4" />
         Previous
-      </button>
-      <div class="center">
-        <span class="label">Showing</span>
-        <time class="value" datetime={currentDate}>{formatDisplayDate(currentDate)}</time>
+      </Button>
+      <div class="text-center max-sm:order-first max-sm:w-full">
+        <span class="block text-[0.68rem] tracking-[0.14em] text-muted-foreground uppercase">Showing</span>
+        <time class="font-heading text-lg font-semibold" datetime={currentDate}>
+          {formatDisplayDate(currentDate)}
+        </time>
       </div>
-      <button type="button" class="nav-arrow" onclick={next} disabled={isToday} aria-label="Next day">
+      <Button variant="outline" onclick={next} disabled={isToday} aria-label="Next day">
         Next
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6" /></svg>
-      </button>
+        <ChevronRightIcon class="size-4" />
+      </Button>
     </nav>
-    <p class="kbd-hint">Tip: use <kbd>←</kbd> <kbd>→</kbd> arrow keys to browse days</p>
+    <p class="mt-3 text-center text-xs text-muted-foreground">
+      Tip: use <Kbd class="mx-0.5">←</Kbd> <Kbd class="mx-0.5">→</Kbd> arrow keys to browse days
+    </p>
   {/if}
 </section>
