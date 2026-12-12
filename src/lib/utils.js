@@ -1,3 +1,11 @@
+// shadcn-svelte class merger (clsx + tailwind-merge).
+import { clsx } from 'clsx';
+import { twMerge } from 'tailwind-merge';
+
+export function cn(...inputs) {
+  return twMerge(clsx(inputs));
+}
+
 // Date helpers — all dates handled as YYYY-MM-DD strings to avoid timezone drift.
 
 export function todayStr() {

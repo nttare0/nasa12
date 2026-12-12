@@ -1,43 +1,43 @@
 <script>
-  // Shared loading / error / empty states.
+  // Shared loading / error / empty states built on shadcn-svelte primitives.
+  import { Spinner } from '$lib/components/ui/spinner/index.js';
+  import { Skeleton } from '$lib/components/ui/skeleton/index.js';
+  import { Alert, AlertDescription, AlertTitle } from '$lib/components/ui/alert/index.js';
+  import { Button } from '$lib/components/ui/button/index.js';
+  import CircleAlertIcon from '@lucide/svelte/icons/circle-alert';
+  import SearchIcon from '@lucide/svelte/icons/search';
+
   let { kind, title = '', text = '', onRetry = null } = $props();
 </script>
 
 {#if kind === 'loading'}
-  <div class="loader" role="status" aria-live="polite">
-    <div class="spinner" aria-hidden="true"></div>
-    <p class="loader-text">{text || 'Loading…'}</p>
+  <div class="glass flex flex-col items-center gap-4 px-6 py-14 text-center" role="status" aria-live="polite">
+    <Spinner class="size-9 text-primary" />
+    <p class="text-sm text-muted-foreground">{text || 'Loading…'}</p>
   </div>
 {:else if kind === 'skeletons'}
-  <div class="skeleton-grid" aria-hidden="true">
+  <div class="grid-cards" aria-hidden="true">
     {#each Array(6) as _, i (i)}
-      <div class="skeleton"></div>
+      <Skeleton class="aspect-16/10 rounded-xl" />
     {/each}
   </div>
 {:else if kind === 'error'}
-  <div class="state-box error" role="alert">
-    <div class="state-icon" aria-hidden="true">
-      <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-        <circle cx="12" cy="12" r="10" />
-        <line x1="12" y1="8" x2="12" y2="12" />
-        <line x1="12" y1="16" x2="12.01" y2="16" />
-      </svg>
-    </div>
-    <p class="state-title">{title || 'Something went wrong'}</p>
-    <p class="state-text">{text}</p>
+  <Alert variant="destructive" class="py-4">
+    <CircleAlertIcon />
+    <AlertTitle class="font-heading text-base">{title || 'Something went wrong'}</AlertTitle>
+    <AlertDescription class="text-sm">{text}</AlertDescription>
     {#if onRetry}
-      <button type="button" class="btn btn-ghost" onclick={onRetry}>Try again</button>
+      <div class="col-start-2 mt-3">
+        <Button variant="outline" size="sm" onclick={onRetry}>Try again</Button>
+      </div>
     {/if}
-  </div>
+  </Alert>
 {:else if kind === 'empty'}
-  <div class="state-box" role="status">
-    <div class="state-icon" aria-hidden="true">
-      <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-        <circle cx="11" cy="11" r="8" />
-        <line x1="21" y1="21" x2="16.65" y2="16.65" />
-      </svg>
-    </div>
-    <p class="state-title">{title || 'Nothing found'}</p>
-    <p class="state-text">{text}</p>
+  <div class="glass flex flex-col items-center gap-3 px-6 py-12 text-center" role="status">
+    <span class="text-muted-foreground/70" aria-hidden="true">
+      <SearchIcon class="size-10" stroke-width="1.5" />
+    </span>
+    <p class="font-heading text-lg font-semibold">{title || 'Nothing found'}</p>
+    <p class="max-w-md text-sm text-muted-foreground">{text}</p>
   </div>
 {/if}

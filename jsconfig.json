@@ -1,0 +1,11 @@
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "$lib/*": ["./src/lib/*"],
+      "$components/*": ["./src/lib/components/*"],
+      "$ui/*": ["./src/lib/components/ui/*"]
+    }
+  },
+  "include": ["src/**/*.js", "src/**/*.svelte", "vite.config.js"]
+}

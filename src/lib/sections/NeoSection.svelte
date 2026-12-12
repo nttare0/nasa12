@@ -2,6 +2,13 @@
   import { fetchNeoFeed } from '../api.js';
   import { todayStr, addDays, formatDisplayDate, formatDistance, formatSpeed, formatDiameter } from '../utils.js';
   import States from '../components/States.svelte';
+  import { Button } from '$lib/components/ui/button/index.js';
+  import { Input } from '$lib/components/ui/input/index.js';
+  import { Label } from '$lib/components/ui/label/index.js';
+  import { Card } from '$lib/components/ui/card/index.js';
+  import { Badge } from '$lib/components/ui/badge/index.js';
+  import { Progress } from '$lib/components/ui/progress/index.js';
+  import { Alert, AlertDescription } from '$lib/components/ui/alert/index.js';
 
   let startDate = $state(todayStr());
   let endDate = $state(addDays(todayStr(), 7));
@@ -11,6 +18,8 @@
   let total = $state(0);
   let hazardousCount = $state(0);
   let objects = $state([]);
+
+  const hazardPercent = $derived(total > 0 ? Math.round((hazardousCount / total) * 100) : 0);
 
   async function load(e) {
     e?.preventDefault();
@@ -39,28 +48,36 @@
 </script>
 
 <section class="section" aria-labelledby="neo-heading">
-  <header class="section-header">
+  <header class="mb-7 max-w-2xl">
     <p class="eyebrow">Planetary Defense · Asteroid Watch</p>
-    <h1 id="neo-heading" class="section-title">Near Earth Objects</h1>
-    <p class="section-desc">Track asteroids and comets that pass close to Earth's orbit.</p>
+    <h1 id="neo-heading" class="mb-3 font-heading text-3xl font-bold tracking-tight text-balance sm:text-4xl lg:text-5xl">
+      Near Earth Objects
+    </h1>
+    <p class="text-base leading-relaxed text-muted-foreground sm:text-lg">
+      Track asteroids and comets that pass close to Earth's orbit.
+    </p>
   </header>
 
   <form class="glass filters" onsubmit={load}>
-    <div class="field">
-      <label for="neoStart">Start date</label>
-      <input id="neoStart" type="date" bind:value={startDate} />
+    <div class="flex flex-col gap-2">
+      <Label for="neoStart" class="text-xs tracking-widest text-muted-foreground uppercase">Start date</Label>
+      <Input id="neoStart" type="date" bind:value={startDate} />
     </div>
-    <div class="field">
-      <label for="neoEnd">End date</label>
-      <input id="neoEnd" type="date" bind:value={endDate} />
+    <div class="flex flex-col gap-2">
+      <Label for="neoEnd" class="text-xs tracking-widest text-muted-foreground uppercase">End date</Label>
+      <Input id="neoEnd" type="date" bind:value={endDate} />
     </div>
-    <button type="submit" class="btn btn-primary" disabled={status === 'loading'}>
+    <Button type="submit" disabled={status === 'loading'}>
       {status === 'loading' ? 'Scanning…' : 'Track objects'}
-    </button>
+    </Button>
     {#if formError}
-      <p class="filter-note error" role="alert">{formError}</p>
+      <Alert variant="destructive" class="col-span-full py-2.5" role="alert">
+        <AlertDescription class="text-xs">{formError}</AlertDescription>
+      </Alert>
     {:else}
-      <p class="filter-note">Showing the 20 largest objects in range, sorted by diameter.</p>
+      <p class="col-span-full text-xs text-muted-foreground">
+        Showing the 20 largest objects in range, sorted by diameter.
+      </p>
     {/if}
   </form>
 
@@ -71,24 +88,34 @@
   {:else if status === 'empty'}
     <States kind="empty" title="No objects found" text="No near-Earth objects found for this date range." />
   {:else if status === 'ready'}
-    <div class="stats" role="region" aria-label="Search results summary">
-      <div class="stat">
-        <span class="stat-num">{total}</span>
-        <span class="stat-label">Objects found</span>
-      </div>
-      <div class="stat">
-        <span class="stat-num" class:warn={hazardousCount > 0}>{hazardousCount}</span>
-        <span class="stat-label">Potentially hazardous</span>
-      </div>
+    <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2" role="region" aria-label="Search results summary">
+      <Card class="gap-2 py-6 text-center">
+        <span class="font-heading text-4xl leading-none font-bold">{total}</span>
+        <span class="text-xs tracking-widest text-muted-foreground uppercase">Objects found</span>
+      </Card>
+      <Card class="gap-3 py-6 text-center">
+        <div class="flex flex-col items-center gap-1.5">
+          <span class="font-heading text-4xl leading-none font-bold {hazardousCount > 0 ? 'text-destructive' : ''}">
+            {hazardousCount}
+          </span>
+          <span class="text-xs tracking-widest text-muted-foreground uppercase">Potentially hazardous</span>
+        </div>
+        <div class="mx-auto w-full max-w-56">
+          <Progress value={hazardPercent} aria-label="{hazardPercent}% of tracked objects are potentially hazardous" />
+          <p class="mt-1.5 font-mono text-[0.68rem] text-muted-foreground">{hazardPercent}% of objects in range</p>
+        </div>
+      </Card>
     </div>
 
-    <div class="neo-list">
+    <div class="flex flex-col gap-3">
       {#each objects as obj (obj.id)}
         {@const ca = obj.close_approach_data?.[0]}
         {@const d = obj.estimated_diameter?.kilometers}
-        <article class="neo-row">
-          <div>
-            <h3 class="neo-name">{obj.name}</h3>
+        <Card
+          class="flex-row items-center justify-between gap-4 py-4 max-sm:flex-col max-sm:items-start"
+        >
+          <div class="min-w-0">
+            <h3 class="mb-2.5 font-heading text-lg font-semibold">{obj.name}</h3>
             <div class="neo-facts">
               <div>
                 <span class="fact-label">Diameter</span>
@@ -108,13 +135,24 @@
               </div>
             </div>
           </div>
-          <span class="badge" class:haz={obj.is_potentially_hazardous_asteroid} class:safe={!obj.is_potentially_hazardous_asteroid}>
-            {obj.is_potentially_hazardous_asteroid ? 'Potentially hazardous' : 'Safe'}
-          </span>
-        </article>
+          {#if obj.is_potentially_hazardous_asteroid}
+            <Badge variant="destructive" class="shrink-0 max-sm:mt-1">Potentially hazardous</Badge>
+          {:else}
+            <Badge
+              variant="outline"
+              class="shrink-0 border-[#4ade80]/40 bg-[#4ade80]/10 font-semibold text-[#4ade80] max-sm:mt-1"
+            >
+              Safe
+            </Badge>
+          {/if}
+        </Card>
       {/each}
     </div>
   {:else}
-    <States kind="empty" title="Ready to explore" text="Choose a date range and track the asteroids passing near Earth." />
+    <States
+      kind="empty"
+      title="Ready to explore"
+      text="Choose a date range and track the asteroids passing near Earth."
+    />
   {/if}
 </section>
