@@ -1,4 +1,9 @@
 <script>
+  import { Input } from '$lib/components/ui/input/index.js';
+  import { Label } from '$lib/components/ui/label/index.js';
+  import { Button } from '$lib/components/ui/button/index.js';
+  import { Badge } from '$lib/components/ui/badge/index.js';
+
   let { apiKey, onSave } = $props();
   let draft = $state('');
   let saved = $state(false);
@@ -15,23 +20,31 @@
   }
 </script>
 
-<div class="settings-bar">
-  <label for="apiKey">NASA API Key</label>
-  <input
+<div class="glass mt-6 flex flex-wrap items-center gap-3 p-3.5 max-sm:p-3">
+  <Label for="apiKey" class="shrink-0 font-semibold text-surface-foreground max-sm:text-xs">
+    NASA API Key
+  </Label>
+  <Input
     id="apiKey"
-    class="api-key-input"
     type="text"
     placeholder="Enter your API key"
     autocomplete="off"
     spellcheck="false"
+    class="min-w-[220px] flex-1 font-mono text-xs"
     bind:value={draft}
     onkeydown={(e) => e.key === 'Enter' && handleSave()}
   />
-  <button type="button" class="btn btn-primary btn-sm" onclick={handleSave}>Save</button>
+  <Button size="sm" onclick={handleSave}>Save</Button>
   {#if saved}
-    <span class="saved-note" role="status">Saved ✓</span>
+    <Badge
+      variant="outline"
+      class="border-[#4ade80]/40 bg-[#4ade80]/10 font-semibold text-[#4ade80]"
+      role="status"
+    >
+      Saved ✓
+    </Badge>
   {/if}
-  <span class="api-key-help">
+  <span class="hidden text-xs text-muted-foreground sm:inline">
     Stored only in your browser ·
     <a href="https://api.nasa.gov/" target="_blank" rel="noopener noreferrer">Get a free key</a>
   </span>
