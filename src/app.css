@@ -542,14 +542,6 @@
 	}
 }
 
-/* ---------- Footer ---------- */
-.footer {
-	margin-top: 4rem;
-	padding: 2rem 0 2.5rem;
-	border-top: 1px solid var(--ds-border-default);
-	text-align: center;
-}
-
 /* Native selects fill their form field like inputs. */
 [data-slot="native-select-wrapper"] {
 	width: 100%;
