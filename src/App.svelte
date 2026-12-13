@@ -1,6 +1,5 @@
 <script>
   import { onMount } from 'svelte';
-  import Starfield from './lib/components/Starfield.svelte';
   import Header from './lib/components/Header.svelte';
   import Footer from './lib/components/Footer.svelte';
   import ApodSection from './lib/sections/ApodSection.svelte';
@@ -68,9 +67,6 @@
     };
   });
 </script>
-
-<div class="space-bg" aria-hidden="true"></div>
-<Starfield />
 
 <a href="#main" class="skip-link">Skip to main content</a>
 

@@ -35,15 +35,18 @@
 </script>
 
 <section class="section" aria-labelledby="settings-heading">
-  <header class="section-header-center mx-auto mb-8 max-w-2xl">
-    <p class="eyebrow">Configuration · NASA Open API</p>
-    <h1 id="settings-heading" class="mb-3 font-heading text-3xl font-bold tracking-tight text-balance sm:text-4xl">
-      Settings
-    </h1>
-    <p class="text-base leading-relaxed text-muted-foreground">
-      The app works immediately with NASA's free demo key — add your own free key here whenever
-      you want higher rate limits.
-    </p>
+  <header class="section-head blueprint">
+    <div>
+      <p class="eyebrow">Configuration · NASA Open API</p>
+      <h1 id="settings-heading" class="text-2xl font-semibold tracking-tight sm:text-3xl">
+        Settings
+      </h1>
+      <p class="mt-1.5 max-w-xl text-sm text-muted-foreground">
+        The app works immediately with NASA's free demo key — add your own free key here whenever
+        you want higher rate limits.
+      </p>
+    </div>
+    <p class="section-meta">Stored<br />locally</p>
   </header>
 
   <div class="mx-auto flex max-w-2xl flex-col gap-5">
@@ -55,13 +58,13 @@
           API Key
         </h2>
         {#if usingDemo}
-          <Badge variant="outline" class="gap-1.5 font-mono text-[0.7rem] tracking-wider text-amber-300">
-            <span class="size-1.5 rounded-full bg-amber-400" aria-hidden="true"></span>
+          <Badge variant="outline" class="gap-1.5 font-mono text-[0.7rem] tracking-wider text-gold">
+            <span class="size-1.5 rounded-full bg-gold" aria-hidden="true"></span>
             DEMO_KEY ACTIVE
           </Badge>
         {:else}
-          <Badge variant="outline" class="gap-1.5 font-mono text-[0.7rem] tracking-wider text-emerald-300">
-            <span class="size-1.5 rounded-full bg-emerald-400" aria-hidden="true"></span>
+          <Badge variant="outline" class="gap-1.5 font-mono text-[0.7rem] tracking-wider text-win">
+            <span class="size-1.5 rounded-full bg-win" aria-hidden="true"></span>
             CUSTOM KEY SAVED
           </Badge>
         {/if}
@@ -94,7 +97,7 @@
         </div>
         <div class="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
           {#if saved}
-            <Badge variant="outline" class="border-emerald-400/40 bg-emerald-400/10 font-semibold text-emerald-400" role="status">
+            <Badge variant="outline" class="border-win/40 bg-win/10 font-semibold text-win" role="status">
               Saved ✓
             </Badge>
           {/if}

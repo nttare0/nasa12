@@ -11,7 +11,7 @@
 </script>
 
 {#if kind === 'loading'}
-  <div class="glass flex flex-col items-center gap-4 px-6 py-14 text-center" role="status" aria-live="polite">
+  <div class="panel blueprint flex flex-col items-center gap-4 px-6 py-14 text-center" role="status" aria-live="polite">
     <Spinner class="size-9 text-primary" />
     <p class="text-sm text-muted-foreground">{text || 'Loading…'}</p>
   </div>
@@ -36,7 +36,7 @@
     </div>
   </Alert>
 {:else if kind === 'empty'}
-  <div class="glass flex flex-col items-center gap-3 px-6 py-12 text-center" role="status">
+  <div class="panel blueprint flex flex-col items-center gap-3 px-6 py-12 text-center" role="status">
     <span class="text-muted-foreground/70" aria-hidden="true">
       <SearchIcon class="size-10" stroke-width="1.5" />
     </span>

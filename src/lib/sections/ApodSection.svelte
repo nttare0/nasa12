@@ -58,16 +58,18 @@
   });
 </script>
 
-<section class="section theme-apod" aria-labelledby="apod-heading">
-  <header class="section-header-center mx-auto mb-9 max-w-2xl">
-    <p class="eyebrow">Featured · Astronomy Picture of the Day</p>
-    <h1 id="apod-heading" class="mb-3 font-heading text-3xl font-bold tracking-tight text-balance sm:text-4xl lg:text-5xl">
-      Today's Image
-    </h1>
-    <p class="text-base leading-relaxed text-muted-foreground sm:text-lg">
-      A different image or photograph of our fascinating universe is featured each day,
-      along with a brief explanation written by a professional astronomer.
-    </p>
+<section class="section" aria-labelledby="apod-heading">
+  <header class="section-head blueprint">
+    <div>
+      <p class="eyebrow">Featured · Astronomy Picture of the Day</p>
+      <h1 id="apod-heading" class="text-2xl font-semibold tracking-tight sm:text-3xl">
+        Today's Image
+      </h1>
+      <p class="mt-1.5 max-w-xl text-sm text-muted-foreground">
+        A different image of our universe each day, with an explanation written by a professional astronomer.
+      </p>
+    </div>
+    <p class="section-meta tabular">Archive since<br />June 16, 1995</p>
   </header>
 
   {#if status === 'loading'}
@@ -89,7 +91,7 @@
         {/if}
         <div class="apod-caption">
           <time
-            class="rounded-full border border-sky-400/30 bg-sky-400/15 px-3 py-1 font-mono text-xs font-medium text-sky-200 backdrop-blur-md"
+            class="rounded-full bg-accent-soft px-2.5 py-1 font-mono text-[0.6875rem] font-medium text-accent"
             datetime={apod.date}
           >
             {formatDisplayDate(apod.date)}
@@ -100,14 +102,12 @@
         </div>
       </div>
 
-      <div class="flex flex-col gap-4 p-7 max-sm:p-5">
-        <h2 class="font-heading text-2xl font-bold tracking-tight text-balance">
-          {apod.title || 'Untitled'}
-        </h2>
-        <p class="flex-1 text-sm leading-8 text-muted-foreground lg:columns-2 lg:gap-7 [&>*]:break-inside-avoid">
+      <div class="flex flex-col gap-4 p-6 max-sm:p-5">
+        <h2 class="text-xl font-semibold tracking-tight">{apod.title || 'Untitled'}</h2>
+        <p class="flex-1 text-sm leading-7 text-muted-foreground lg:columns-2 lg:gap-6">
           {apod.explanation || 'No description available.'}
         </p>
-        <div class="flex flex-col gap-2.5 border-t border-border pt-4">
+        <div class="flex flex-col gap-2 border-t border-line pt-4">
           {#if apod.media_type === 'image'}
             <Button class="w-full" href={apod.hdurl || apod.url} target="_blank" rel="noopener noreferrer">
               View full size
@@ -124,7 +124,7 @@
 
     <!-- Timeline bar -->
     <nav
-      class="glass mb-3 flex items-center justify-between gap-3.5 p-3 max-sm:flex-wrap max-sm:justify-center"
+      class="mb-3 flex items-center justify-between gap-3.5 rounded-lg border border-line bg-surface p-2.5 max-sm:flex-wrap max-sm:justify-center"
       aria-label="Browse previous and next images"
     >
       <Button variant="ghost" onclick={prev} disabled={isMin} aria-label="Previous day" class="max-sm:px-2.5">
@@ -132,21 +132,21 @@
         <span class="max-sm:hidden">Previous</span>
       </Button>
       <div class="flex items-center gap-3 text-center max-sm:order-first max-sm:w-full">
-        <span class="h-px w-8 bg-gradient-to-r from-transparent to-sky-400/50 max-sm:hidden" aria-hidden="true"></span>
+        <span class="h-px w-8 bg-line-strong max-sm:hidden" aria-hidden="true"></span>
         <div>
-          <span class="block font-mono text-[0.65rem] tracking-[0.18em] text-muted-foreground uppercase">Showing</span>
-          <time class="font-heading text-lg font-semibold" datetime={currentDate}>
+          <span class="block font-mono text-[0.625rem] tracking-[0.16em] text-muted-2 uppercase">Showing</span>
+          <time class="text-sm font-semibold" datetime={currentDate}>
             {formatDisplayDate(currentDate)}
           </time>
         </div>
-        <span class="h-px w-8 bg-gradient-to-l from-transparent to-sky-400/50 max-sm:hidden" aria-hidden="true"></span>
+        <span class="h-px w-8 bg-line-strong max-sm:hidden" aria-hidden="true"></span>
       </div>
       <Button variant="ghost" onclick={next} disabled={isToday} aria-label="Next day" class="max-sm:px-2.5">
         <span class="max-sm:hidden">Next</span>
         <ChevronRightIcon class="size-4" />
       </Button>
     </nav>
-    <p class="mt-3 text-center text-xs text-muted-foreground">
+    <p class="mt-3 text-center text-xs text-muted-2">
       Tip: use <Kbd class="mx-0.5">←</Kbd> <Kbd class="mx-0.5">→</Kbd> arrow keys to browse days
     </p>
   {/if}
