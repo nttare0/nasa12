@@ -5,7 +5,6 @@
   import { Badge } from '$lib/components/ui/badge/index.js';
   import { Card } from '$lib/components/ui/card/index.js';
   import { Separator } from '$lib/components/ui/separator/index.js';
-  import { getApiKey } from '../api.js';
   import KeyRoundIcon from '@lucide/svelte/icons/key-round';
   import ExternalLinkIcon from '@lucide/svelte/icons/external-link';
   import TrashIcon from '@lucide/svelte/icons/trash-2';
@@ -20,7 +19,7 @@
     draft = apiKey;
   });
 
-  const usingDemo = $derived(apiKey ? false : getApiKey() === 'DEMO_KEY');
+  const usingBundled = $derived(!apiKey);
 
   function handleSave() {
     onSave(draft);
@@ -42,8 +41,8 @@
         Settings
       </h1>
       <p class="mt-1.5 max-w-xl text-sm text-muted-foreground">
-        The app works immediately with NASA's free demo key — add your own free key here whenever
-        you want higher rate limits.
+        The app works out of the box with a built-in key — add your own free key here whenever
+        you want.
       </p>
     </div>
     <p class="section-meta">Stored<br />locally</p>
@@ -57,10 +56,10 @@
           <KeyRoundIcon class="size-5 text-primary" />
           API Key
         </h2>
-        {#if usingDemo}
+        {#if usingBundled}
           <Badge variant="outline" class="gap-1.5 font-mono text-[0.7rem] tracking-wider text-gold">
             <span class="size-1.5 rounded-full bg-gold" aria-hidden="true"></span>
-            DEMO_KEY ACTIVE
+            BUILT-IN KEY ACTIVE
           </Badge>
         {:else}
           <Badge variant="outline" class="gap-1.5 font-mono text-[0.7rem] tracking-wider text-win">
@@ -80,7 +79,7 @@
           <Input
             id="apiKey"
             type="text"
-            placeholder="Paste your key — leave empty to use the free demo key"
+            placeholder="Paste your own key — leave empty to use the built-in key"
             autocomplete="off"
             spellcheck="false"
             class="min-w-[240px] flex-1 font-mono text-xs"
@@ -101,7 +100,7 @@
               Saved ✓
             </Badge>
           {/if}
-          <span>Currently active: <code class="font-mono text-foreground">{usingDemo ? 'DEMO_KEY' : 'your saved key'}</code></span>
+          <span>Currently active: <code class="font-mono text-foreground">{usingBundled ? 'built-in key' : 'your saved key'}</code></span>
         </div>
       </div>
     </Card>
@@ -116,11 +115,11 @@
       <ul class="flex flex-col gap-2.5 text-sm text-muted-foreground">
         <li class="flex gap-3">
           <span class="mt-1.5 size-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true"></span>
-          <span><strong class="font-semibold text-foreground">DEMO_KEY</strong> (default) — about 30 requests/hour per IP. Great for trying things out.</span>
+          <span><strong class="font-semibold text-foreground">Built-in key</strong> (default) — works out of the box, up to 1,000 requests/hour.</span>
         </li>
         <li class="flex gap-3">
           <span class="mt-1.5 size-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true"></span>
-          <span><strong class="font-semibold text-foreground">Free personal key</strong> — up to 1,000 requests/hour. Recommended for regular use.</span>
+          <span><strong class="font-semibold text-foreground">Your own free key</strong> — same limits, but only you use it. Saved in this browser only.</span>
         </li>
         <li class="flex gap-3">
           <span class="mt-1.5 size-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true"></span>

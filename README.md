@@ -12,7 +12,7 @@ A web application that explores NASA's amazing content using the NASA API — bu
 
 ## Setup
 
-1. Get a free API key from https://api.nasa.gov/ (optional — a demo key works with lower rate limits)
+1. The app works out of the box with a built-in API key — you can add your own free key from https://api.nasa.gov/ in the **Settings** tab if you prefer (stored only in your browser)
 2. Install dependencies:
 
    ```bash
