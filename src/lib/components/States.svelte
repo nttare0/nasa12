@@ -7,7 +7,7 @@
   import CircleAlertIcon from '@lucide/svelte/icons/circle-alert';
   import SearchIcon from '@lucide/svelte/icons/search';
 
-  let { kind, title = '', text = '', onRetry = null } = $props();
+  let { kind, title = '', text = '', onRetry = null, actionLabel = null, onAction = null } = $props();
 </script>
 
 {#if kind === 'loading'}
@@ -26,11 +26,14 @@
     <CircleAlertIcon />
     <AlertTitle class="font-heading text-base">{title || 'Something went wrong'}</AlertTitle>
     <AlertDescription class="text-sm">{text}</AlertDescription>
-    {#if onRetry}
-      <div class="col-start-2 mt-3">
+    <div class="col-start-2 mt-3 flex flex-wrap gap-2">
+      {#if onRetry}
         <Button variant="outline" size="sm" onclick={onRetry}>Try again</Button>
-      </div>
-    {/if}
+      {/if}
+      {#if onAction && actionLabel}
+        <Button size="sm" onclick={onAction}>{actionLabel}</Button>
+      {/if}
+    </div>
   </Alert>
 {:else if kind === 'empty'}
   <div class="glass flex flex-col items-center gap-3 px-6 py-12 text-center" role="status">
