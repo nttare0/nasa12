@@ -4,14 +4,17 @@
 const API_BASE = 'https://api.nasa.gov';
 const KEY_STORAGE = 'nasaApiKey';
 
+// Built-in key — used when the visitor hasn't saved their own in Settings.
+const DEFAULT_API_KEY = 'FWLCb8FqGzwWDHtgNrLb8JRqR8tbGpNNbgwfdDmC';
+
 export function getApiKey() {
   try {
     const saved = localStorage.getItem(KEY_STORAGE);
     if (saved && saved.trim()) return saved.trim();
   } catch {
-    // localStorage unavailable (private mode) — fall through to demo key.
+    // localStorage unavailable (private mode) — fall through to the built-in key.
   }
-  return 'DEMO_KEY';
+  return DEFAULT_API_KEY;
 }
 
 export function getSavedApiKey() {
@@ -38,8 +41,8 @@ async function requestJson(url) {
   const res = await fetch(url);
   if (res.status === 429) {
     throw new Error(
-      'NASA API rate limit reached on the free DEMO_KEY (about 30 requests/hour). ' +
-        'Add your own free key in Settings to raise the limit.'
+      'NASA API rate limit reached (free keys allow about 1,000 requests/hour). ' +
+        'Wait a moment and try again, or add a different free key in Settings.'
     );
   }
   if (!res.ok) {
