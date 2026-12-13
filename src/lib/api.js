@@ -36,6 +36,12 @@ export function saveApiKey(key) {
 
 async function requestJson(url) {
   const res = await fetch(url);
+  if (res.status === 429) {
+    throw new Error(
+      'NASA API rate limit reached on the free DEMO_KEY (about 30 requests/hour). ' +
+        'Add your own free key in Settings to raise the limit.'
+    );
+  }
   if (!res.ok) {
     let msg = 'Unable to load data. Please check your API key or try again later.';
     try {
