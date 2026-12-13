@@ -37,8 +37,25 @@ export function saveApiKey(key) {
   }
 }
 
+// NASA's backend sometimes hangs with no response — never let the UI wait forever.
+const REQUEST_TIMEOUT_MS = 15000;
+
 async function requestJson(url) {
-  const res = await fetch(url);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  let res;
+  try {
+    res = await fetch(url, { signal: controller.signal });
+  } catch (err) {
+    if (err && (err.name === 'AbortError' || err.name === 'TimeoutError')) {
+      throw new Error(
+        "NASA's API timed out without a response. Their servers may be down — try again in a few minutes."
+      );
+    }
+    throw new Error('Could not reach the NASA API. Check your internet connection and try again.');
+  } finally {
+    clearTimeout(timer);
+  }
   if (res.status === 429) {
     throw new Error(
       'NASA API rate limit reached (free keys allow about 1,000 requests/hour). ' +
@@ -46,13 +63,26 @@ async function requestJson(url) {
     );
   }
   if (!res.ok) {
-    let msg = 'Unable to load data. Please check your API key or try again later.';
+    let msg = '';
     try {
       const body = await res.json();
-      if (body && body.msg) msg = body.msg;
-      else if (body && body.message) msg = body.message;
+      if (body) {
+        msg =
+          body.msg ||
+          body.message ||
+          body.error?.message ||
+          body.error?.msg ||
+          (typeof body.error === 'string' ? body.error : '') ||
+          '';
+      }
     } catch {
-      // Keep the default message.
+      // Non-JSON body — fall through to the status-based message.
+    }
+    if (!msg) {
+      msg =
+        res.status >= 500
+          ? `NASA's API is temporarily unavailable (HTTP ${res.status}). Try again in a few minutes.`
+          : `NASA API request failed (HTTP ${res.status}). Please try again later.`;
     }
     throw new Error(msg);
   }
@@ -84,6 +114,8 @@ export async function fetchApodRange(startStr, endStr) {
   }
 
   const results = [];
+  let failures = 0;
+  let firstError = null;
   const BATCH = 5;
   for (let i = 0; i < dates.length; i += BATCH) {
     const batch = dates.slice(i, i + BATCH);
@@ -96,9 +128,15 @@ export async function fetchApodRange(startStr, endStr) {
           url: r.value.url,
           hdurl: r.value.hdurl
         });
+      } else if (r.status === 'rejected') {
+        failures++;
+        if (!firstError) firstError = r.reason;
       }
     }
   }
+  // Every single day failed (API down, bad key…) — surface the real error
+  // instead of pretending the range is empty.
+  if (results.length === 0 && failures === dates.length && firstError) throw firstError;
   // Newest first.
   results.sort((a, b) => (a.date < b.date ? 1 : -1));
   return results;
