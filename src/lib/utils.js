@@ -28,16 +28,6 @@ export function formatDisplayDate(dateStr) {
   });
 }
 
-export function formatShortDate(dateStr) {
-  if (!dateStr) return '';
-  const d = new Date(dateStr + 'T00:00:00');
-  return d.toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric'
-  });
-}
-
 export function daysBetween(startStr, endStr) {
   const a = new Date(startStr + 'T00:00:00');
   const b = new Date(endStr + 'T00:00:00');
