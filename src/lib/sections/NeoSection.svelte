@@ -10,6 +10,8 @@
   import { Progress } from '$lib/components/ui/progress/index.js';
   import { Alert, AlertDescription } from '$lib/components/ui/alert/index.js';
 
+  let { onOpenSettings = null } = $props();
+
   let startDate = $state(todayStr());
   let endDate = $state(addDays(todayStr(), 7));
   let status = $state('idle'); // idle | loading | ready | empty | error
@@ -47,8 +49,8 @@
   }
 </script>
 
-<section class="section" aria-labelledby="neo-heading">
-  <header class="mb-7 max-w-2xl">
+<section class="section theme-neo" aria-labelledby="neo-heading">
+  <header class="mb-8 max-w-2xl">
     <p class="eyebrow">Planetary Defense · Asteroid Watch</p>
     <h1 id="neo-heading" class="mb-3 font-heading text-3xl font-bold tracking-tight text-balance sm:text-4xl lg:text-5xl">
       Near Earth Objects
@@ -84,25 +86,34 @@
   {#if status === 'loading'}
     <States kind="loading" text="Scanning the cosmos…" />
   {:else if status === 'error'}
-    <States kind="error" text={errorMsg} onRetry={load} />
+    <States kind="error" text={errorMsg} onRetry={load} actionLabel="Open Settings" onAction={onOpenSettings} />
   {:else if status === 'empty'}
     <States kind="empty" title="No objects found" text="No near-Earth objects found for this date range." />
   {:else if status === 'ready'}
-    <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2" role="region" aria-label="Search results summary">
-      <Card class="gap-2 py-6 text-center">
-        <span class="font-heading text-4xl leading-none font-bold">{total}</span>
-        <span class="text-xs tracking-widest text-muted-foreground uppercase">Objects found</span>
+    <div class="mb-6 flex items-center gap-3">
+      <span class="pulse-dot" aria-hidden="true"></span>
+      <span class="font-mono text-[0.65rem] tracking-[0.18em] text-muted-foreground uppercase">
+        Tracking window {formatDisplayDate(startDate)} — {formatDisplayDate(endDate)}
+      </span>
+      <span class="h-px flex-1 bg-gradient-to-r from-amber-400/40 to-transparent" aria-hidden="true"></span>
+    </div>
+
+    <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3" role="region" aria-label="Search results summary">
+      <Card class="gap-1.5 py-6 text-center">
+        <span class="font-mono text-4xl leading-none font-bold tracking-tight">{total}</span>
+        <span class="font-mono text-[0.63rem] tracking-[0.16em] text-muted-foreground uppercase">Objects found</span>
+      </Card>
+      <Card class="gap-1.5 py-6 text-center">
+        <span class="font-mono text-4xl leading-none font-bold tracking-tight {hazardousCount > 0 ? 'text-destructive' : ''}">
+          {hazardousCount}
+        </span>
+        <span class="font-mono text-[0.63rem] tracking-[0.16em] text-muted-foreground uppercase">Potentially hazardous</span>
       </Card>
       <Card class="gap-3 py-6 text-center">
-        <div class="flex flex-col items-center gap-1.5">
-          <span class="font-heading text-4xl leading-none font-bold {hazardousCount > 0 ? 'text-destructive' : ''}">
-            {hazardousCount}
-          </span>
-          <span class="text-xs tracking-widest text-muted-foreground uppercase">Potentially hazardous</span>
-        </div>
-        <div class="mx-auto w-full max-w-56">
+        <span class="font-mono text-4xl leading-none font-bold tracking-tight text-primary">{hazardPercent}%</span>
+        <span class="font-mono text-[0.63rem] tracking-[0.16em] text-muted-foreground uppercase">Hazard ratio</span>
+        <div class="mx-auto w-full max-w-40">
           <Progress value={hazardPercent} aria-label="{hazardPercent}% of tracked objects are potentially hazardous" />
-          <p class="mt-1.5 font-mono text-[0.68rem] text-muted-foreground">{hazardPercent}% of objects in range</p>
         </div>
       </Card>
     </div>
@@ -111,11 +122,9 @@
       {#each objects as obj (obj.id)}
         {@const ca = obj.close_approach_data?.[0]}
         {@const d = obj.estimated_diameter?.kilometers}
-        <Card
-          class="flex-row items-center justify-between gap-4 py-4 max-sm:flex-col max-sm:items-start"
-        >
+        <Card class="flex-row items-center justify-between gap-4 border-l-2 border-l-primary py-4 max-sm:flex-col max-sm:items-start">
           <div class="min-w-0">
-            <h3 class="mb-2.5 font-heading text-lg font-semibold">{obj.name}</h3>
+            <h3 class="mb-2.5 font-mono text-base font-semibold">{obj.name}</h3>
             <div class="neo-facts">
               <div>
                 <span class="fact-label">Diameter</span>
@@ -140,7 +149,7 @@
           {:else}
             <Badge
               variant="outline"
-              class="shrink-0 border-[#4ade80]/40 bg-[#4ade80]/10 font-semibold text-[#4ade80] max-sm:mt-1"
+              class="shrink-0 border-emerald-400/40 bg-emerald-400/10 font-semibold text-emerald-400 max-sm:mt-1"
             >
               Safe
             </Badge>
