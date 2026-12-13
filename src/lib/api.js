@@ -46,13 +46,26 @@ async function requestJson(url) {
     );
   }
   if (!res.ok) {
-    let msg = 'Unable to load data. Please check your API key or try again later.';
+    let msg = '';
     try {
       const body = await res.json();
-      if (body && body.msg) msg = body.msg;
-      else if (body && body.message) msg = body.message;
+      if (body) {
+        msg =
+          body.msg ||
+          body.message ||
+          body.error?.message ||
+          body.error?.msg ||
+          (typeof body.error === 'string' ? body.error : '') ||
+          '';
+      }
     } catch {
-      // Keep the default message.
+      // Non-JSON body — fall through to the status-based message.
+    }
+    if (!msg) {
+      msg =
+        res.status >= 500
+          ? `NASA's API is temporarily unavailable (HTTP ${res.status}). Try again in a few minutes.`
+          : `NASA API request failed (HTTP ${res.status}). Please try again later.`;
     }
     throw new Error(msg);
   }
