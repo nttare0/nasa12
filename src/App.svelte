@@ -1,7 +1,6 @@
 <script>
   import { onMount } from 'svelte';
   import Header from './lib/components/Header.svelte';
-  import Footer from './lib/components/Footer.svelte';
   import ApodSection from './lib/sections/ApodSection.svelte';
   import GallerySection from './lib/sections/GallerySection.svelte';
   import MarsSection from './lib/sections/MarsSection.svelte';
@@ -14,7 +13,6 @@
   let section = $state('apod');
   let apodDate = $state(null);
   let apiKey = $state(getSavedApiKey());
-  let hasCustomKey = $derived(Boolean(apiKey));
 
   function parseHash() {
     const hash = window.location.hash.replace(/^#\/?/, '');
@@ -70,7 +68,7 @@
 
 <a href="#main" class="skip-link">Skip to main content</a>
 
-<Header {section} onNavigate={navigate} {hasCustomKey} />
+<Header {section} onNavigate={navigate} />
 
 <div class="app-shell">
   <main id="main" class="main">
@@ -86,6 +84,4 @@
       <SettingsSection {apiKey} onSave={handleSaveKey} />
     {/if}
   </main>
-
-  <Footer />
 </div>
