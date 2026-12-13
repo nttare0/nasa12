@@ -1,16 +1,15 @@
 <script>
   import { onMount } from 'svelte';
-  import Starfield from './lib/components/Starfield.svelte';
   import Header from './lib/components/Header.svelte';
-  import ApiKeyBar from './lib/components/ApiKeyBar.svelte';
   import Footer from './lib/components/Footer.svelte';
   import ApodSection from './lib/sections/ApodSection.svelte';
   import GallerySection from './lib/sections/GallerySection.svelte';
   import MarsSection from './lib/sections/MarsSection.svelte';
   import NeoSection from './lib/sections/NeoSection.svelte';
+  import SettingsSection from './lib/sections/SettingsSection.svelte';
   import { getSavedApiKey, saveApiKey } from './lib/api.js';
 
-  const SECTIONS = ['apod', 'gallery', 'mars', 'neo'];
+  const SECTIONS = ['apod', 'gallery', 'mars', 'neo', 'settings'];
 
   let section = $state('apod');
   let apodDate = $state(null);
@@ -69,25 +68,22 @@
   });
 </script>
 
-<div class="space-bg" aria-hidden="true"></div>
-<Starfield />
-
 <a href="#main" class="skip-link">Skip to main content</a>
 
 <Header {section} onNavigate={navigate} {hasCustomKey} />
 
 <div class="app-shell">
-  <ApiKeyBar {apiKey} onSave={handleSaveKey} />
-
   <main id="main" class="main">
     {#if section === 'apod'}
-      <ApodSection initialDate={apodDate} onDateChange={(d) => (apodDate = d)} />
+      <ApodSection initialDate={apodDate} onDateChange={(d) => (apodDate = d)} onOpenSettings={() => navigate('settings')} />
     {:else if section === 'gallery'}
-      <GallerySection onOpenDate={(d) => navigate('apod', d)} />
+      <GallerySection onOpenDate={(d) => navigate('apod', d)} onOpenSettings={() => navigate('settings')} />
     {:else if section === 'mars'}
-      <MarsSection />
+      <MarsSection onOpenSettings={() => navigate('settings')} />
     {:else if section === 'neo'}
-      <NeoSection />
+      <NeoSection onOpenSettings={() => navigate('settings')} />
+    {:else if section === 'settings'}
+      <SettingsSection {apiKey} onSave={handleSaveKey} />
     {/if}
   </main>
 
