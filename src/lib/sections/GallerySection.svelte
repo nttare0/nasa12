@@ -6,7 +6,6 @@
   import { Input } from '$lib/components/ui/input/index.js';
   import { Label } from '$lib/components/ui/label/index.js';
   import { Card } from '$lib/components/ui/card/index.js';
-  import { Badge } from '$lib/components/ui/badge/index.js';
   import { Alert, AlertDescription } from '$lib/components/ui/alert/index.js';
   import ArrowRightIcon from '@lucide/svelte/icons/arrow-right';
 
@@ -69,26 +68,29 @@
   }
 </script>
 
-<section class="section theme-gallery" aria-labelledby="gallery-heading">
-  <header class="mb-8 max-w-2xl">
-    <p class="eyebrow">Archive · Since 1995</p>
-    <h1 id="gallery-heading" class="mb-3 font-heading text-3xl font-bold tracking-tight text-balance sm:text-4xl lg:text-5xl">
-      Past Images Gallery
-    </h1>
-    <p class="text-base leading-relaxed text-muted-foreground sm:text-lg">
-      Browse previous Astronomy Pictures of the Day from NASA's archive. Pick a range of up to 30 days.
-    </p>
+<section class="section" aria-labelledby="gallery-heading">
+  <header class="section-head blueprint">
+    <div>
+      <p class="eyebrow">Archive · APOD history</p>
+      <h1 id="gallery-heading" class="text-2xl font-semibold tracking-tight sm:text-3xl">
+        Past Images Gallery
+      </h1>
+      <p class="mt-1.5 max-w-xl text-sm text-muted-foreground">
+        Browse previous Astronomy Pictures of the Day. Pick a range of up to 30 days.
+      </p>
+    </div>
+    <p class="section-meta">Max range<br />30 days</p>
   </header>
 
-  <form class="glass filters" onsubmit={load}>
+  <form class="filters" onsubmit={load}>
     <div class="flex flex-col gap-2">
-      <Label for="galleryStart" class="text-xs tracking-widest text-muted-foreground uppercase">
+      <Label for="galleryStart" class="font-mono text-[0.625rem] tracking-[0.14em] text-muted-2 uppercase">
         Start date
       </Label>
       <Input id="galleryStart" type="date" min={APOD_MIN_DATE} max={todayStr()} bind:value={startDate} />
     </div>
     <div class="flex flex-col gap-2">
-      <Label for="galleryEnd" class="text-xs tracking-widest text-muted-foreground uppercase">
+      <Label for="galleryEnd" class="font-mono text-[0.625rem] tracking-[0.14em] text-muted-2 uppercase">
         End date
       </Label>
       <Input id="galleryEnd" type="date" min={APOD_MIN_DATE} max={todayStr()} bind:value={endDate} />
@@ -97,7 +99,7 @@
       {status === 'loading' ? 'Loading…' : 'Load gallery'}
     </Button>
     <div class="col-span-full flex flex-wrap items-center gap-2">
-      <span class="mr-1 font-mono text-[0.65rem] tracking-[0.16em] text-muted-foreground uppercase">Quick range</span>
+      <span class="mr-1 font-mono text-[0.625rem] tracking-[0.14em] text-muted-2 uppercase">Quick range</span>
       {#each QUICK_RANGES as r (r.days)}
         <Button
           type="button"
@@ -116,7 +118,7 @@
         <AlertDescription class="text-xs">{formError}</AlertDescription>
       </Alert>
     {:else}
-      <p class="col-span-full text-xs text-muted-foreground">
+      <p class="col-span-full text-xs text-muted-2">
         Tip: click any image to open it as the featured picture.
       </p>
     {/if}
@@ -134,14 +136,13 @@
       text="No images found for this date range. Try selecting different dates — the archive starts from June 16, 1995."
     />
   {:else if status === 'ready'}
-    <div class="mb-4 flex items-center gap-3">
-      <Badge variant="secondary" class="font-mono text-[0.7rem] tracking-wider">
+    <div class="mb-3 flex items-baseline justify-between gap-3 px-0.5">
+      <h2 class="text-[0.9375rem] font-semibold tracking-[-0.01em]">
         {images.length} {images.length === 1 ? 'image' : 'images'}
-      </Badge>
-      <span class="h-px flex-1 bg-border" aria-hidden="true"></span>
-      <span class="font-mono text-[0.65rem] tracking-[0.16em] text-muted-foreground uppercase">
+      </h2>
+      <p class="shrink-0 text-[0.6875rem] text-muted-2 tabular">
         {formatDisplayDate(startDate)} — {formatDisplayDate(endDate)}
-      </span>
+      </p>
     </div>
     <div class="grid-cards">
       {#each images as img (img.date)}
@@ -149,29 +150,29 @@
           role="button"
           tabindex="0"
           aria-label={`View ${img.title} from ${formatDisplayDate(img.date)}`}
-          class="group cursor-pointer gap-0 overflow-hidden p-0 transition-all duration-200 hover:-translate-y-1 hover:border-violet-400/40 focus-visible:ring-2 focus-visible:ring-ring"
+          class="group cursor-pointer gap-0 overflow-hidden rounded-lg p-0 transition-colors hover:border-line-strong focus-visible:ring-2 focus-visible:ring-ring"
           onclick={() => openCard(img)}
           onkeydown={(e) => onCardKey(e, img)}
         >
           <div class="relative overflow-hidden">
             <img
-              class="aspect-16/10 w-full bg-black object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+              class="aspect-16/10 w-full bg-black object-cover"
               src={img.url}
               alt={img.title}
               loading="lazy"
             />
             <span
-              class="absolute right-3 bottom-3 grid size-8 translate-y-2 place-items-center rounded-full bg-violet-400 text-[#17102e] opacity-0 transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100"
+              class="absolute right-3 bottom-3 grid size-7 translate-y-1 place-items-center rounded-full bg-accent text-accent-ink opacity-0 transition-all duration-150 group-hover:translate-y-0 group-hover:opacity-100"
               aria-hidden="true"
             >
               <ArrowRightIcon class="size-4" />
             </span>
           </div>
-          <div class="flex flex-col gap-1.5 p-4">
-            <p class="font-mono text-[0.65rem] tracking-[0.14em] text-violet-300 uppercase">
+          <div class="flex flex-col gap-1 p-3.5">
+            <p class="font-mono text-[0.625rem] tracking-[0.12em] text-muted-2 uppercase tabular">
               {formatDisplayDate(img.date)}
             </p>
-            <p class="line-clamp-2 font-heading text-sm leading-snug font-semibold">{img.title}</p>
+            <p class="line-clamp-2 text-[0.8125rem] leading-snug font-medium">{img.title}</p>
           </div>
         </Card>
       {/each}
