@@ -7,7 +7,8 @@
   import { Label } from '$lib/components/ui/label/index.js';
   import { Card } from '$lib/components/ui/card/index.js';
   import { NativeSelect, NativeSelectOption } from '$lib/components/ui/native-select/index.js';
-  import { Alert, AlertDescription } from '$lib/components/ui/alert/index.js';
+
+  let { onOpenSettings = null } = $props();
 
   const ROVERS = [
     { value: 'curiosity', label: 'Curiosity' },
@@ -62,81 +63,106 @@
 </script>
 
 <section class="section" aria-labelledby="mars-heading">
-  <header class="mb-7 max-w-2xl">
-    <p class="eyebrow">Surface Mission · The Red Planet</p>
-    <h1 id="mars-heading" class="mb-3 font-heading text-3xl font-bold tracking-tight text-balance sm:text-4xl lg:text-5xl">
-      Mars Rover Photos
-    </h1>
-    <p class="text-base leading-relaxed text-muted-foreground sm:text-lg">
-      Explore the Red Planet through the eyes of NASA's surface rovers.
-    </p>
+  <header class="section-head blueprint">
+    <div>
+      <p class="eyebrow">Surface mission · The Red Planet</p>
+      <h1 id="mars-heading" class="text-2xl font-semibold tracking-tight sm:text-3xl">
+        Mars Rover Photos
+      </h1>
+      <p class="mt-1.5 max-w-xl text-sm text-muted-foreground">
+        Explore the Red Planet through the eyes of NASA's surface rovers.
+      </p>
+    </div>
+    <p class="section-meta">3 rovers<br />10 cameras</p>
   </header>
 
-  <form class="glass filters" onsubmit={load}>
-    <div class="flex flex-col gap-2">
-      <Label for="rover" class="text-xs tracking-widest text-muted-foreground uppercase">Rover</Label>
-      <NativeSelect id="rover" bind:value={rover}>
-        {#each ROVERS as r (r.value)}
-          <NativeSelectOption value={r.value}>{r.label}</NativeSelectOption>
-        {/each}
-      </NativeSelect>
-    </div>
-    <div class="flex flex-col gap-2">
-      <Label for="camera" class="text-xs tracking-widest text-muted-foreground uppercase">Camera</Label>
-      <NativeSelect id="camera" bind:value={camera}>
-        {#each CAMERAS as c (c.value)}
-          <NativeSelectOption value={c.value}>{c.label}</NativeSelectOption>
-        {/each}
-      </NativeSelect>
-    </div>
-    <div class="flex flex-col gap-2">
-      <Label for="earthDate" class="text-xs tracking-widest text-muted-foreground uppercase">Earth date</Label>
-      <Input id="earthDate" type="date" max={todayStr()} bind:value={earthDate} />
-    </div>
-    <Button type="submit" disabled={status === 'loading'}>
-      {status === 'loading' ? 'Sending signals…' : 'Fetch photos'}
-    </Button>
-    <p class="col-span-full text-xs text-muted-foreground">
-      Rover missions have specific operational periods — if a date returns nothing, try another day.
-    </p>
-  </form>
+  <div class="lg:grid lg:grid-cols-[290px_1fr] lg:items-start lg:gap-6">
+    <!-- Control console -->
+    <form class="panel console-panel lg:sticky lg:top-[108px]" onsubmit={load}>
+      <p class="console-title">Mission Control</p>
+      <p class="mb-4 text-xs text-muted-2">Configure the target and uplink to the rover.</p>
 
-  {#if status === 'loading'}
-    <States kind="skeletons" />
-  {:else if status === 'error'}
-    <States kind="error" text={errorMsg} onRetry={load} />
-  {:else if status === 'empty'}
-    <States
-      kind="empty"
-      title="No photos found"
-      text="No photos found for this date. Try selecting a different date — rover missions have specific operational periods."
-    />
-  {:else if status === 'ready'}
-    <div class="grid-cards">
-      {#each photos as photo (photo.id)}
-        <Card class="gap-0 overflow-hidden p-0">
-          <img
-            class="aspect-16/10 w-full bg-black object-cover"
-            src={photo.img_src}
-            alt={`Mars photo from ${photo.camera.name} camera`}
-            loading="lazy"
-          />
-          <div class="flex flex-col gap-1.5 p-4">
-            <p class="font-heading text-sm leading-snug font-semibold">
-              {CAMERA_SHORT[photo.camera.name] || photo.camera.name}
-            </p>
-            <p class="font-mono text-xs text-muted-foreground">
-              Sol {photo.sol} · {formatDisplayDate(photo.earth_date)}
-            </p>
-          </div>
-        </Card>
-      {/each}
+      <div class="flex flex-col gap-4">
+        <div class="flex flex-col gap-2">
+          <Label for="rover" class="font-mono text-[0.625rem] tracking-[0.14em] text-muted-2 uppercase">Rover</Label>
+          <NativeSelect id="rover" bind:value={rover}>
+            {#each ROVERS as r (r.value)}
+              <NativeSelectOption value={r.value}>{r.label}</NativeSelectOption>
+            {/each}
+          </NativeSelect>
+        </div>
+        <div class="flex flex-col gap-2">
+          <Label for="camera" class="font-mono text-[0.625rem] tracking-[0.14em] text-muted-2 uppercase">Camera</Label>
+          <NativeSelect id="camera" bind:value={camera}>
+            {#each CAMERAS as c (c.value)}
+              <NativeSelectOption value={c.value}>{c.label}</NativeSelectOption>
+            {/each}
+          </NativeSelect>
+        </div>
+        <div class="flex flex-col gap-2">
+          <Label for="earthDate" class="font-mono text-[0.625rem] tracking-[0.14em] text-muted-2 uppercase">Earth date</Label>
+          <Input id="earthDate" type="date" max={todayStr()} bind:value={earthDate} />
+        </div>
+        <Button type="submit" class="w-full" disabled={status === 'loading'}>
+          {status === 'loading' ? 'Transmitting…' : 'Fetch photos'}
+        </Button>
+        <p class="text-[0.6875rem] leading-relaxed text-muted-2">
+          Rover missions have specific operational periods — if a date returns nothing, try another day.
+        </p>
+      </div>
+    </form>
+
+    <!-- Results -->
+    <div>
+      {#if status === 'loading'}
+        <States kind="skeletons" />
+      {:else if status === 'error'}
+        <States kind="error" text={errorMsg} onRetry={load} actionLabel="Open Settings" onAction={onOpenSettings} />
+      {:else if status === 'empty'}
+        <States
+          kind="empty"
+          title="No photos found"
+          text="No photos found for this date. Try selecting a different date — rover missions have specific operational periods."
+        />
+      {:else if status === 'ready'}
+        <div class="mb-3 flex items-baseline justify-between gap-3 px-0.5">
+          <h2 class="text-[0.9375rem] font-semibold tracking-[-0.01em]">Surface imagery</h2>
+          <p class="shrink-0 text-[0.6875rem] text-muted-2 tabular">{photos.length} frames</p>
+        </div>
+        <div class="grid-cards">
+          {#each photos as photo (photo.id)}
+            <Card class="group gap-0 overflow-hidden rounded-lg p-0 transition-colors hover:border-line-strong">
+              <div class="relative overflow-hidden">
+                <img
+                  class="aspect-4/3 w-full bg-black object-cover"
+                  src={photo.img_src}
+                  alt={`Mars photo from ${photo.camera.name} camera`}
+                  loading="lazy"
+                />
+                <span
+                  class="absolute top-2.5 left-2.5 rounded-full bg-background/85 px-2 py-0.5 font-mono text-[0.625rem] font-medium tracking-wide text-muted-foreground backdrop-blur-sm"
+                >
+                  SOL {photo.sol}
+                </span>
+              </div>
+              <div class="flex flex-col gap-1 p-3.5">
+                <p class="text-[0.8125rem] leading-snug font-medium">
+                  {CAMERA_SHORT[photo.camera.name] || photo.camera.name}
+                </p>
+                <p class="font-mono text-[0.6875rem] text-muted-2 tabular">
+                  {formatDisplayDate(photo.earth_date)}
+                </p>
+              </div>
+            </Card>
+          {/each}
+        </div>
+      {:else}
+        <States
+          kind="empty"
+          title="Ready to explore"
+          text="Choose a rover, camera and date on the left, then uplink to fetch photos from the surface of Mars."
+        />
+      {/if}
     </div>
-  {:else}
-    <States
-      kind="empty"
-      title="Ready to explore"
-      text="Choose a rover, camera and date, then fetch photos from the surface of Mars."
-    />
-  {/if}
+  </div>
 </section>
