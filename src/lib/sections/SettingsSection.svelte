@@ -104,15 +104,6 @@
           <span>Currently active: <code class="font-mono text-foreground">{usingDemo ? 'DEMO_KEY' : 'your saved key'}</code></span>
         </div>
       </div>
-
-      <p class="text-xs leading-relaxed text-muted-foreground">
-        Don't have a key?
-        <a href="https://api.nasa.gov/" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2">
-          Get a free one from NASA
-        </a>
-        — it's instant, no approval needed. The key is stored only in this browser (localStorage),
-        never on a server.
-      </p>
     </Card>
 
     <!-- Free tier info -->
@@ -140,20 +131,6 @@
         Get a free API key
         <ExternalLinkIcon class="size-4" />
       </Button>
-    </Card>
-
-    <!-- About -->
-    <Card class="gap-3 p-6">
-      <h2 class="font-heading text-lg font-semibold">About this app</h2>
-      <p class="text-sm leading-relaxed text-muted-foreground">
-        NASA Explorer is a static, open client for the
-        <a href="https://api.nasa.gov/" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2">NASA Open API</a>:
-        Astronomy Picture of the Day, the APOD archive, Mars rover photography, and near-Earth
-        objects. Everything runs in your browser — there is no backend.
-      </p>
-      <p class="text-xs text-muted-foreground">
-        Data courtesy of NASA. Images remain subject to NASA's media usage guidelines.
-      </p>
     </Card>
   </div>
 </section>

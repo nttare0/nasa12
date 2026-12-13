@@ -1,19 +1,12 @@
 <script>
   import { cn } from '$lib/utils.js';
-  import { Badge } from '$lib/components/ui/badge/index.js';
-  import {
-    Tooltip,
-    TooltipContent,
-    TooltipProvider,
-    TooltipTrigger
-  } from '$lib/components/ui/tooltip/index.js';
   import ImageIcon from '@lucide/svelte/icons/image';
   import LayoutGridIcon from '@lucide/svelte/icons/layout-grid';
   import RocketIcon from '@lucide/svelte/icons/rocket';
   import OrbitIcon from '@lucide/svelte/icons/orbit';
   import SettingsIcon from '@lucide/svelte/icons/settings';
 
-  let { section, onNavigate, hasCustomKey } = $props();
+  let { section, onNavigate } = $props();
 
   const links = [
     { id: 'apod', label: "Today's Image", icon: ImageIcon },
@@ -33,7 +26,7 @@
 
 <!--
   Two rows, the way LiveScore structures its header:
-  row 1  brand + key status
+  row 1  brand
   row 2  the section switcher, scrollable on phones, active tab underlined
 -->
 <header
@@ -65,36 +58,6 @@
           NASA <span class="text-accent">Explorer</span>
         </span>
       </a>
-
-      <div class="ml-auto flex items-center gap-2">
-        <TooltipProvider>
-          <Tooltip>
-            <TooltipTrigger
-              class="hidden sm:inline-flex"
-              aria-label={hasCustomKey
-                ? 'Using your saved NASA API key — open Settings'
-                : 'Using the free DEMO_KEY — open Settings to add your own key'}
-              onclick={() => onNavigate('settings')}
-            >
-              <Badge
-                variant="outline"
-                class="gap-1.5 rounded-full border-line bg-surface-2 px-2.5 py-1 font-mono text-[0.625rem] font-medium tracking-wide text-muted-2"
-              >
-                <span
-                  class="size-1.5 rounded-full {hasCustomKey ? 'bg-win' : 'bg-gold'}"
-                  aria-hidden="true"
-                ></span>
-                {hasCustomKey ? 'KEY SAVED' : 'DEMO KEY'}
-              </Badge>
-            </TooltipTrigger>
-            <TooltipContent>
-              {hasCustomKey
-                ? 'Using your saved API key — click to manage'
-                : 'Free DEMO_KEY active — click to add your own key'}
-            </TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
-      </div>
     </div>
   </div>
 
