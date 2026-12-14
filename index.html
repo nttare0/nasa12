@@ -3,9 +3,47 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="description" content="NASA Explorer — explore the Astronomy Picture of the Day and near-Earth objects powered by the NASA Open API." />
+    <meta name="description" content="NASA Explorer — explore the Astronomy Picture of the Day, the APOD archive, and near-Earth objects powered by the NASA Open API." />
     <meta name="theme-color" content="#16181d" />
-    <title>NASA Explorer</title>
+    <title>NASA Explorer — Astronomy Picture of the Day</title>
+
+    <!-- Message preview (Open Graph + Twitter) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="NASA Explorer" />
+    <meta property="og:title" content="NASA Explorer — Astronomy Picture of the Day" />
+    <meta property="og:description" content="Browse NASA's daily space photos, the APOD archive back to 1995, and track near-Earth asteroids — all from the NASA Open API." />
+    <meta property="og:url" content="https://nasa-explorer-nttare.vercel.app/" />
+    <meta property="og:image" content="https://nasa-explorer-nttare.vercel.app/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="NASA Explorer — Astronomy Picture of the Day and asteroid tracking" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="NASA Explorer — Astronomy Picture of the Day" />
+    <meta name="twitter:description" content="Browse NASA's daily space photos, the APOD archive back to 1995, and track near-Earth asteroids." />
+    <meta name="twitter:image" content="https://nasa-explorer-nttare.vercel.app/og.png" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- Apply the stored theme before first paint to avoid a flash -->
+    <script>
+      (function () {
+        var stored = null;
+        try {
+          stored = localStorage.getItem('nasa-theme');
+        } catch (e) {}
+        var theme =
+          stored === 'light' || stored === 'dark'
+            ? stored
+            : window.matchMedia('(prefers-color-scheme: light)').matches
+              ? 'light'
+              : 'dark';
+        var el = document.documentElement;
+        el.setAttribute('data-theme', theme);
+        el.classList.toggle('dark', theme === 'dark');
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#16181d' : '#f6f7f9');
+      })();
+    </script>
   </head>
   <body>
     <div id="app"></div>

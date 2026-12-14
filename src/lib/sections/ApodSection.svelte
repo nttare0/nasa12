@@ -62,7 +62,6 @@
 <section class="section" aria-labelledby="apod-heading">
   <header class="section-head blueprint">
     <div>
-      <p class="eyebrow">Featured · Astronomy Picture of the Day</p>
       <h1 id="apod-heading" class="text-2xl font-semibold tracking-tight sm:text-3xl">
         Today's Image
       </h1>
