@@ -8,6 +8,7 @@
   import ChevronLeftIcon from '@lucide/svelte/icons/chevron-left';
   import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
   import ExternalLinkIcon from '@lucide/svelte/icons/external-link';
+  import PlayIcon from '@lucide/svelte/icons/play';
 
   let { initialDate = null, onDateChange = null, onOpenSettings = null } = $props();
 
@@ -79,15 +80,37 @@
   {:else if apod}
     <article class="apod-hero">
       <div class="apod-media">
-        {#if apod.media_type === 'video'}
-          <iframe
-            src={apod.url}
-            title={apod.title || 'Astronomy Picture of the Day video'}
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowfullscreen
-          ></iframe>
-        {:else}
+        {#if apod.media_type === 'image'}
           <img src={apod.url} alt={apod.title || 'Astronomy Picture of the Day'} loading="eager" />
+        {:else}
+          <!--
+            The new APOD API ships no embeddable video URL (the article page
+            blocks framing), so show the poster frame and link out to NASA.
+          -->
+          <div class="relative h-full w-full">
+            {#if apod.hdurl}
+              <img
+                src={apod.hdurl}
+                alt={apod.title || 'Astronomy Picture of the Day'}
+                loading="eager"
+                class="h-full w-full object-cover opacity-60"
+              />
+            {/if}
+            <a
+              href={apod.permalink || apod.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="absolute inset-0 grid place-items-center"
+              aria-label={`Watch "${apod.title || 'this picture'}" on NASA's site`}
+            >
+              <span
+                class="inline-flex items-center gap-2 rounded-md bg-background/85 px-4 py-2.5 text-sm font-medium text-foreground backdrop-blur-sm"
+              >
+                <PlayIcon class="size-4 text-accent" aria-hidden="true" />
+                Watch on NASA's site
+              </span>
+            </a>
+          </div>
         {/if}
         <div class="apod-caption">
           <time

@@ -2,6 +2,9 @@
 // The API key is stored only in the browser (localStorage) and read at call time.
 
 const API_BASE = 'https://api.nasa.gov';
+// NASA retired the legacy api.nasa.gov/planetary/apod endpoint on 2026-12-01;
+// APOD now lives on the science.nasa.gov WordPress API (same api.nasa.gov keys).
+const APOD_BASE = 'https://science.nasa.gov/wp-json/wp/v2/apod-basic';
 const KEY_STORAGE = 'nasaApiKey';
 
 // Built-in key — used when the visitor hasn't saved their own in Settings.
@@ -91,62 +94,74 @@ async function requestJson(url) {
   return data;
 }
 
-/** Fetch APOD for a single date (YYYY-MM-DD). Omit date for today. */
-export async function fetchApod(dateStr) {
-  let url = `${API_BASE}/planetary/apod?api_key=${encodeURIComponent(getApiKey())}`;
-  if (dateStr) url += `&date=${encodeURIComponent(dateStr)}`;
-  return requestJson(url);
+/**
+ * The new APOD API returns a JSON array for list routes (a single object for
+ * the /{YYMMDD} route), and for images `url` points at an HTML article page
+ * while `hdurl` holds the actual image file — swap them so <img src> works.
+ */
+function normalizeApod(item) {
+  if (!item) return null;
+  if (item.media_type === 'image' && item.hdurl) return { ...item, url: item.hdurl };
+  return { ...item };
 }
 
-/**
- * Fetch APOD for a date range. The APOD endpoint does not support ranges,
- * so we request each day. Requests run in small parallel batches to keep
- * the UI responsive without hammering the rate limit.
- */
-export async function fetchApodRange(startStr, endStr) {
-  const dates = [];
-  let cur = startStr;
-  while (cur <= endStr) {
-    dates.push(cur);
-    const d = new Date(cur + 'T00:00:00');
-    d.setDate(d.getDate() + 1);
-    cur = d.toISOString().split('T')[0];
-  }
+// Legacy APOD date code: "2026-12-13" → "261213" (the new API's date routes
+// and date_from/date_to filters use YYMMDD).
+function toLegacyDate(dateStr) {
+  const [y, m, d] = dateStr.split('-');
+  return `${y.slice(2)}${m}${d}`;
+}
 
-  const results = [];
-  let failures = 0;
-  let firstError = null;
-  const BATCH = 5;
-  for (let i = 0; i < dates.length; i += BATCH) {
-    const batch = dates.slice(i, i + BATCH);
-    const settled = await Promise.allSettled(batch.map((d) => fetchApod(d)));
-    for (const r of settled) {
-      if (r.status === 'fulfilled' && r.value && r.value.media_type === 'image' && r.value.url) {
-        results.push({
-          date: r.value.date,
-          title: r.value.title,
-          url: r.value.url,
-          hdurl: r.value.hdurl
-        });
-      } else if (r.status === 'rejected') {
-        failures++;
-        if (!firstError) firstError = r.reason;
-      }
-    }
+/** Fetch APOD for a single date (YYYY-MM-DD). */
+export async function fetchApod(dateStr) {
+  let url;
+  if (dateStr) {
+    url = `${APOD_BASE}/${toLegacyDate(dateStr)}?api_key=${encodeURIComponent(getApiKey())}`;
+  } else {
+    url = `${APOD_BASE}/?api_key=${encodeURIComponent(getApiKey())}&per_page=1`;
   }
-  // Every single day failed (API down, bad key…) — surface the real error
-  // instead of pretending the range is empty.
-  if (results.length === 0 && failures === dates.length && firstError) throw firstError;
+  const data = await requestJson(url);
+  const item = Array.isArray(data) ? data[0] : data;
+  if (!item) throw new Error('No picture found for that date.');
+  return normalizeApod(item);
+}
+
+/** Fetch APOD for a date range (one filtered query, paginated 25 at a time). */
+export async function fetchApodRange(startStr, endStr) {
+  const base =
+    `${APOD_BASE}/?api_key=${encodeURIComponent(getApiKey())}` +
+    `&date_from=${toLegacyDate(startStr)}&date_to=${toLegacyDate(endStr)}`;
+  const items = [];
+  // per_page is capped at 25 by the API — page through for wider ranges.
+  for (let page = 1; page <= 4; page++) {
+    const data = await requestJson(`${base}&per_page=25&page=${page}`);
+    const batch = Array.isArray(data) ? data : [];
+    items.push(...batch);
+    if (batch.length < 25) break;
+  }
+  const results = items
+    .filter((it) => it.media_type === 'image' && (it.hdurl || it.url))
+    .map((it) => ({
+      date: it.date,
+      title: it.title,
+      url: it.hdurl || it.url,
+      hdurl: it.hdurl || it.url
+    }));
   // Newest first.
   results.sort((a, b) => (a.date < b.date ? 1 : -1));
   return results;
 }
 
-export async function fetchMarsPhotos({ rover, camera, earthDate }) {
-  let url = `${API_BASE}/mars-photos/api/v1/rovers/${encodeURIComponent(rover)}/photos?earth_date=${encodeURIComponent(earthDate)}&api_key=${encodeURIComponent(getApiKey())}`;
-  if (camera) url += `&camera=${encodeURIComponent(camera)}`;
-  const data = await requestJson(url);
-  return data.photos || [];
+/**
+ * NASA archived the Mars Rover Photos API in October 2025 (the service behind
+ * it was decommissioned) — there is no replacement endpoint, so fail fast
+ * with the real reason instead of calling a dead URL.
+ */
+export async function fetchMarsPhotos() {
+  throw new Error(
+    'NASA retired the Mars Rover Photos API in October 2025 — the service is permanently offline. ' +
+      'Rover photos remain available on the NASA website.'
+  );
 }
 
 export async function fetchNeoFeed(startStr, endStr) {

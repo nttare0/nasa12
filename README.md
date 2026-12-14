@@ -4,9 +4,9 @@ A web application that explores NASA's amazing content using the NASA API — bu
 
 ## Features
 
-- Astronomy Picture of the Day (APOD) — browse previous/next days, watch videos, view full size
+- Astronomy Picture of the Day (APOD) — browse previous/next days, view full size, video days open on NASA's site
 - Past Images Gallery — browse the APOD archive by date range (up to 30 days)
-- Mars Rover Photos — Curiosity, Opportunity and Spirit by camera and date
+- Mars Rover Photos — retired by NASA in October 2025; the page shows a notice
 - Near Earth Objects (NEO) tracker — asteroids passing close to Earth's orbit
 - Settings — manage your NASA API key (stored only in your browser)
 
