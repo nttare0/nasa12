@@ -63,7 +63,6 @@
 <section class="section" aria-labelledby="mars-heading">
   <header class="section-head blueprint">
     <div>
-      <p class="eyebrow">Surface mission · The Red Planet</p>
       <h1 id="mars-heading" class="text-2xl font-semibold tracking-tight sm:text-3xl">
         Mars Rover Photos
       </h1>

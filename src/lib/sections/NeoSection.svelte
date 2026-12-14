@@ -51,7 +51,6 @@
 <section class="section" aria-labelledby="neo-heading">
   <header class="section-head blueprint">
     <div>
-      <p class="eyebrow">Planetary defense · Asteroid watch</p>
       <h1 id="neo-heading" class="text-2xl font-semibold tracking-tight sm:text-3xl">
         Near Earth Objects
       </h1>

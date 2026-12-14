@@ -5,8 +5,26 @@
   import RocketIcon from '@lucide/svelte/icons/rocket';
   import OrbitIcon from '@lucide/svelte/icons/orbit';
   import SettingsIcon from '@lucide/svelte/icons/settings';
+  import SunIcon from '@lucide/svelte/icons/sun';
+  import MoonIcon from '@lucide/svelte/icons/moon';
 
   let { section, onNavigate } = $props();
+
+  // The theme is applied pre-paint by an inline script in index.html.
+  let theme = $state(document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
+
+  function toggleTheme() {
+    theme = theme === 'dark' ? 'light' : 'dark';
+    const el = document.documentElement;
+    el.setAttribute('data-theme', theme);
+    el.classList.toggle('dark', theme === 'dark');
+    try {
+      localStorage.setItem('nasa-theme', theme);
+    } catch (e) {}
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', theme === 'dark' ? '#16181d' : '#f6f7f9');
+  }
 
   const links = [
     { id: 'apod', label: "Today's Image", icon: ImageIcon },
@@ -58,6 +76,19 @@
           NASA <span class="text-accent">Explorer</span>
         </span>
       </a>
+      <button
+        type="button"
+        class="ml-auto grid size-8 place-items-center rounded-md border border-line bg-surface-2 text-muted-foreground transition-colors hover:border-line-strong hover:text-foreground"
+        onclick={toggleTheme}
+        aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+        title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+      >
+        {#if theme === 'dark'}
+          <SunIcon class="size-4" aria-hidden="true" />
+        {:else}
+          <MoonIcon class="size-4" aria-hidden="true" />
+        {/if}
+      </button>
     </div>
   </div>
 

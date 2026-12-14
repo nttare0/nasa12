@@ -36,7 +36,6 @@
 <section class="section" aria-labelledby="settings-heading">
   <header class="section-head blueprint">
     <div>
-      <p class="eyebrow">Configuration · NASA Open API</p>
       <h1 id="settings-heading" class="text-2xl font-semibold tracking-tight sm:text-3xl">
         Settings
       </h1>
