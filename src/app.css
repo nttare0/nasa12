@@ -541,8 +541,7 @@
 		grid-template-columns: 1fr;
 	}
 	.apod-media,
-	.apod-media img,
-	.apod-media iframe {
+	.apod-media img {
 		min-height: 280px;
 	}
 	.neo-facts {

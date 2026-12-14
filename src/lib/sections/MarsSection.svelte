@@ -8,8 +8,6 @@
   import { Card } from '$lib/components/ui/card/index.js';
   import { NativeSelect, NativeSelectOption } from '$lib/components/ui/native-select/index.js';
 
-  let { onOpenSettings = null } = $props();
-
   const ROVERS = [
     { value: 'curiosity', label: 'Curiosity' },
     { value: 'opportunity', label: 'Opportunity' },
@@ -107,7 +105,7 @@
           {status === 'loading' ? 'Transmitting…' : 'Fetch photos'}
         </Button>
         <p class="text-[0.6875rem] leading-relaxed text-muted-2">
-          Rover missions have specific operational periods — if a date returns nothing, try another day.
+          NASA retired this API in October 2025 — fetching reports the service status.
         </p>
       </div>
     </form>
@@ -117,13 +115,7 @@
       {#if status === 'loading'}
         <States kind="skeletons" />
       {:else if status === 'error'}
-        <States kind="error" text={errorMsg} onRetry={load} actionLabel="Open Settings" onAction={onOpenSettings} />
-      {:else if status === 'empty'}
-        <States
-          kind="empty"
-          title="No photos found"
-          text="No photos found for this date. Try selecting a different date — rover missions have specific operational periods."
-        />
+        <States kind="error" title="Mars Rover Photos retired" text={errorMsg} />
       {:else if status === 'ready'}
         <div class="mb-3 flex items-baseline justify-between gap-3 px-0.5">
           <h2 class="text-[0.9375rem] font-semibold tracking-[-0.01em]">Surface imagery</h2>
@@ -159,8 +151,8 @@
       {:else}
         <States
           kind="empty"
-          title="Ready to explore"
-          text="Choose a rover, camera and date on the left, then uplink to fetch photos from the surface of Mars."
+          title="Mars Rover Photos retired"
+          text="NASA archived the Mars Rover Photos API in October 2025, so this page can no longer fetch new photos. Existing rover photos remain available on the NASA website."
         />
       {/if}
     </div>
