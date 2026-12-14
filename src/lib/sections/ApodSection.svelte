@@ -125,9 +125,9 @@
         </div>
       </div>
 
-      <div class="flex flex-col gap-4 p-6 max-sm:p-5">
+      <div class="flex min-w-0 flex-col gap-4 p-6 max-sm:p-5">
         <h2 class="text-xl font-semibold tracking-tight">{apod.title || 'Untitled'}</h2>
-        <p class="flex-1 text-sm leading-7 text-muted-foreground lg:columns-2 lg:gap-6">
+        <p class="flex-1 break-words text-sm leading-7 text-muted-foreground lg:columns-2 lg:gap-6">
           {apod.explanation || 'No description available.'}
         </p>
         <div class="flex flex-col gap-2 border-t border-line pt-4">
