@@ -9,6 +9,7 @@ A web application that explores NASA's amazing content using the NASA API — bu
 - Mars Rover Photos — retired by NASA in October 2025; the page shows a notice
 - Near Earth Objects (NEO) tracker — asteroids passing close to Earth's orbit
 - Settings — manage your NASA API key (stored only in your browser)
+- Light & dark theme — toggle in the header, remembered per browser
 
 ## Setup
 

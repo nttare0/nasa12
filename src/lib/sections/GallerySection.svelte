@@ -71,7 +71,6 @@
 <section class="section" aria-labelledby="gallery-heading">
   <header class="section-head blueprint">
     <div>
-      <p class="eyebrow">Archive · APOD history</p>
       <h1 id="gallery-heading" class="text-2xl font-semibold tracking-tight sm:text-3xl">
         Past Images Gallery
       </h1>
