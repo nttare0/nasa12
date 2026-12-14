@@ -77,7 +77,7 @@
     {:else if section === 'gallery'}
       <GallerySection onOpenDate={(d) => navigate('apod', d)} onOpenSettings={() => navigate('settings')} />
     {:else if section === 'mars'}
-      <MarsSection onOpenSettings={() => navigate('settings')} />
+      <MarsSection />
     {:else if section === 'neo'}
       <NeoSection onOpenSettings={() => navigate('settings')} />
     {:else if section === 'settings'}
