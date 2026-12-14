@@ -123,7 +123,7 @@
         </li>
         <li class="flex gap-3">
           <span class="mt-1.5 size-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true"></span>
-          <span>All endpoints used here (APOD, Mars Rover Photos, NeoW) are free and open — no payment details required, ever.</span>
+          <span>All endpoints used here (APOD and Near Earth Objects) are free and open — no payment details required, ever.</span>
         </li>
       </ul>
       <Button variant="outline" href="https://api.nasa.gov/" target="_blank" rel="noopener noreferrer" class="w-fit">
