@@ -1,5 +1,6 @@
 // NASA Open API client.
 // The API key is stored only in the browser (localStorage) and read at call time.
+import { addDays } from './utils.js';
 
 const API_BASE = 'https://api.nasa.gov';
 // NASA retired the legacy api.nasa.gov/planetary/apod endpoint on 2026-12-01;
@@ -94,15 +95,52 @@ async function requestJson(url) {
   return data;
 }
 
+// The new APOD API stores explanation/credit/title as HTML fragments
+// (<a>, <strong>, <br>, typographic entities). Render them as plain text.
+const HTML_ENTITIES = {
+  '&amp;': '&',
+  '&lt;': '<',
+  '&gt;': '>',
+  '&quot;': '"',
+  '&#039;': "'",
+  '&#39;': "'",
+  '&nbsp;': ' ',
+  '&#8217;': '’',
+  '&#8216;': '‘',
+  '&#8220;': '“',
+  '&#8221;': '”',
+  '&#8211;': '–',
+  '&#8212;': '—',
+  '&#8230;': '…',
+  '&hellip;': '…'
+};
+
+function stripHtml(s) {
+  if (typeof s !== 'string' || !s) return s;
+  return s
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
+    .replace(/&[a-zA-Z0-9#]+;/g, (m) => HTML_ENTITIES[m] ?? ' ')
+    .replace(/\s+/g, ' ')
+    .replace(/\s+([)\].,;:!?])/g, '$1')
+    .replace(/([(\[])\s+/g, '$1')
+    .trim();
+}
+
 /**
  * The new APOD API returns a JSON array for list routes (a single object for
- * the /{YYMMDD} route), and for images `url` points at an HTML article page
- * while `hdurl` holds the actual image file — swap them so <img src> works.
+ * the /{YYMMDD} route), for images `url` points at an HTML article page while
+ * `hdurl` holds the actual image file — swap them so <img src> works — and the
+ * text fields arrive as HTML that must be flattened to plain text.
  */
 function normalizeApod(item) {
   if (!item) return null;
-  if (item.media_type === 'image' && item.hdurl) return { ...item, url: item.hdurl };
-  return { ...item };
+  const out = { ...item };
+  out.title = stripHtml(out.title);
+  out.explanation = stripHtml(out.explanation);
+  out.copyright = stripHtml(out.copyright);
+  if (out.media_type === 'image' && out.hdurl) out.url = out.hdurl;
+  return out;
 }
 
 // Legacy APOD date code: "2026-12-13" → "261213" (the new API's date routes
@@ -164,10 +202,41 @@ export async function fetchMarsPhotos() {
   );
 }
 
+// NASA's feed endpoint only accepts ranges whose start/end are within 7 days
+// (larger ranges answer HTTP 400), so split long ranges into consecutive
+// 7-day windows and merge the responses.
+function splitDateRange(startStr, endStr) {
+  const windows = [];
+  let cursor = startStr;
+  while (cursor <= endStr) {
+    const windowEnd = addDays(cursor, 7);
+    windows.push([cursor, windowEnd <= endStr ? windowEnd : endStr]);
+    cursor = addDays(windowEnd, 1);
+  }
+  return windows;
+}
+
 export async function fetchNeoFeed(startStr, endStr) {
-  const url = `${API_BASE}/neo/rest/v1/feed?start_date=${encodeURIComponent(startStr)}&end_date=${encodeURIComponent(endStr)}&api_key=${encodeURIComponent(getApiKey())}`;
-  const data = await requestJson(url);
-  const byDate = data.near_earth_objects || {};
+  const windows = splitDateRange(startStr, endStr);
+  const results = await Promise.all(
+    windows.map(([s, e]) => {
+      const url = `${API_BASE}/neo/rest/v1/feed?start_date=${encodeURIComponent(s)}&end_date=${encodeURIComponent(e)}&api_key=${encodeURIComponent(getApiKey())}`;
+      return requestJson(url);
+    })
+  );
+  // Merge windows, counting each object once (it can appear under several
+  // approach dates and in more than one window).
+  const byDate = {};
+  const seen = new Set();
+  for (const data of results) {
+    for (const [date, list] of Object.entries(data.near_earth_objects || {})) {
+      for (const o of list) {
+        if (o.id == null || seen.has(o.id)) continue;
+        seen.add(o.id);
+        (byDate[date] ??= []).push(o);
+      }
+    }
+  }
   const all = Object.values(byDate).flat();
   // Largest first.
   all.sort(
@@ -177,7 +246,7 @@ export async function fetchNeoFeed(startStr, endStr) {
   );
   const hazardousCount = all.filter((o) => o.is_potentially_hazardous_asteroid).length;
   return {
-    total: data.element_count ?? all.length,
+    total: all.length,
     hazardousCount,
     objects: all.slice(0, 20)
   };
