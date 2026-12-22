@@ -92,7 +92,7 @@
     <States kind="empty" title="No objects found" text="No near-Earth objects found for this date range." />
   {:else if status === 'ready'}
     <!-- Stat tiles -->
-    <div class="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3" role="region" aria-label="Search results summary">
+    <div class="mb-3 grid grid-cols-1 gap-3 sm:grid-cols-3" role="region" aria-label="Search results summary">
       <div class="rounded-lg border border-line bg-surface px-4 py-3.5">
         <p class="text-[0.625rem] font-medium tracking-wide text-muted-2 uppercase">Objects found</p>
         <p class="mt-1 text-2xl font-semibold tabular">{total}</p>

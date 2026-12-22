@@ -124,7 +124,7 @@
         </div>
       </div>
 
-      <div class="flex min-w-0 flex-col gap-4 p-6 max-sm:p-5">
+      <div class="apod-text flex min-w-0 flex-col gap-4 p-6 max-sm:p-5">
         <h2 class="text-xl font-semibold tracking-tight">{apod.title || 'Untitled'}</h2>
         <p class="flex-1 break-words text-sm leading-7 text-muted-foreground lg:columns-2 lg:gap-6">
           {apod.explanation || 'No description available.'}
@@ -146,7 +146,7 @@
 
     <!-- Timeline bar -->
     <nav
-      class="mb-3 flex items-center justify-between gap-3.5 rounded-lg border border-line bg-surface p-2.5 max-sm:flex-wrap max-sm:justify-center"
+      class="mb-2 flex items-center justify-between gap-3.5 rounded-lg border border-line bg-surface p-2.5 max-sm:flex-wrap max-sm:justify-center"
       aria-label="Browse previous and next images"
     >
       <Button variant="ghost" onclick={prev} disabled={isMin} aria-label="Previous day" class="max-sm:px-2.5">
@@ -168,7 +168,7 @@
         <ChevronRightIcon class="size-4" />
       </Button>
     </nav>
-    <p class="mt-3 text-center text-xs text-muted-2">
+    <p class="mt-2 text-center text-xs text-muted-2">
       Tip: use <Kbd class="mx-0.5">←</Kbd> <Kbd class="mx-0.5">→</Kbd> arrow keys to browse days
     </p>
   {/if}

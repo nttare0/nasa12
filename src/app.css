@@ -346,7 +346,7 @@
 	}
 }
 .main {
-	padding: 2rem 0 1.5rem;
+	padding: 1.25rem 0 1rem;
 	min-height: calc(100vh - 6.5rem - 120px);
 }
 
@@ -378,8 +378,8 @@
 	align-items: flex-end;
 	justify-content: space-between;
 	gap: 1rem;
-	margin-bottom: 1.5rem;
-	padding: 1.25rem 1rem 0.25rem;
+	margin-bottom: 1rem;
+	padding: 0.75rem 0.75rem 0.25rem;
 	border-radius: var(--radius-container);
 }
 .section-meta {
@@ -402,10 +402,29 @@
 	display: grid;
 	grid-template-columns: 1.5fr 1fr;
 	overflow: hidden;
-	margin-bottom: 1.25rem;
+	margin-bottom: 0.75rem;
 	background: var(--ds-background-surface);
 	border: 1px solid var(--ds-border-default);
 	border-radius: var(--radius-container);
+}
+/* Desktop: keep header + hero + timeline + tip on one screen — the hero
+   absorbs the remaining viewport height and the text column scrolls
+   internally when the explanation is long. */
+@media (min-width: 861px) {
+	.apod-hero {
+		height: calc(100dvh - 345px);
+		min-height: 300px;
+	}
+	.apod-hero > * {
+		min-height: 0;
+	}
+	.apod-text {
+		overflow-y: auto;
+	}
+	.apod-media,
+	.apod-media img {
+		min-height: 0;
+	}
 }
 .apod-media {
 	position: relative;
@@ -438,8 +457,8 @@
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
 	gap: 14px;
-	padding: 20px;
-	margin-bottom: 1.75rem;
+	padding: 18px;
+	margin-bottom: 1.25rem;
 	align-items: end;
 	background: var(--ds-background-surface);
 	border: 1px solid var(--ds-border-default);
