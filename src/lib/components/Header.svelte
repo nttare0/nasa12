@@ -62,7 +62,7 @@
         }}
       >
         <span
-          class="grid size-8 place-items-center rounded-md border border-line bg-surface-2 text-accent"
+          class="grid size-8 place-items-center rounded-md border border-line bg-surface-2 text-accent-foreground"
           aria-hidden="true"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="size-5">
@@ -73,7 +73,7 @@
           </svg>
         </span>
         <span class="text-[0.9375rem] font-semibold tracking-tight">
-          NASA <span class="text-accent">Explorer</span>
+          NASA <span class="text-accent-foreground">Explorer</span>
         </span>
       </a>
       <button
