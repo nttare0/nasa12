@@ -47,7 +47,7 @@
     <p class="section-meta">Stored<br />locally</p>
   </header>
 
-  <div class="mx-auto flex max-w-2xl flex-col gap-5">
+  <div class="mx-auto flex max-w-2xl flex-col gap-4">
     <!-- API key -->
     <Card class="gap-4 p-6">
       <div class="flex items-center justify-between gap-3">
