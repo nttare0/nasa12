@@ -100,11 +100,11 @@
           <Label for="earthDate" class="font-mono text-[0.625rem] tracking-[0.14em] text-muted-2 uppercase">Earth date</Label>
           <Input id="earthDate" type="date" max={todayStr()} bind:value={earthDate} />
         </div>
-        <Button type="submit" class="w-full" disabled={status === 'loading'}>
-          {status === 'loading' ? 'Transmitting…' : 'Fetch photos'}
+        <Button type="submit" class="w-full" disabled>
+          Permanently offline
         </Button>
         <p class="text-[0.6875rem] leading-relaxed text-muted-2">
-          NASA retired this API in October 2025 — fetching reports the service status.
+          NASA retired this API in October 2025 — no new photos can be fetched.
         </p>
       </div>
     </form>

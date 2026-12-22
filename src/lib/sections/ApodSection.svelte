@@ -81,11 +81,21 @@
       <div class="apod-media">
         {#if apod.media_type === 'image'}
           <img src={apod.url} alt={apod.title || 'Astronomy Picture of the Day'} loading="eager" />
+        {:else if apod.videoSrc && apod.videoSrc.includes('youtube.com/embed/')}
+          <iframe
+            class="absolute inset-0 h-full w-full border-0"
+            src={apod.videoSrc}
+            title={apod.title || 'Astronomy Picture of the Day video'}
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allowfullscreen
+          ></iframe>
+        {:else if apod.videoSrc}
+          <video class="apod-video" controls playsinline preload="metadata" poster={apod.hdurl || undefined}>
+            <source src={apod.videoSrc} type="video/mp4" />
+          </video>
         {:else}
-          <!--
-            The new APOD API ships no embeddable video URL (the article page
-            blocks framing), so show the poster frame and link out to NASA.
-          -->
+          <!-- Fallback: no extractable source — poster frame linking out to NASA. -->
           <div class="relative h-full w-full">
             {#if apod.hdurl}
               <img
@@ -105,15 +115,15 @@
               <span
                 class="inline-flex items-center gap-2 rounded-md bg-background/85 px-4 py-2.5 text-sm font-medium text-foreground backdrop-blur-sm"
               >
-                <PlayIcon class="size-4 text-accent" aria-hidden="true" />
+                <PlayIcon class="size-4 text-accent-foreground" aria-hidden="true" />
                 Watch on NASA's site
               </span>
             </a>
           </div>
         {/if}
-        <div class="apod-caption">
+        <div class="apod-caption" class:apod-caption--top={apod.media_type !== 'image'}>
           <time
-            class="rounded-full bg-accent-soft px-2.5 py-1 font-mono text-[0.6875rem] font-medium text-accent"
+            class="rounded-full bg-accent-soft px-2.5 py-1 font-mono text-[0.6875rem] font-medium text-accent-foreground"
             datetime={apod.date}
           >
             {formatDisplayDate(apod.date)}

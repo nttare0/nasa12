@@ -128,10 +128,42 @@ function stripHtml(s) {
 }
 
 /**
+ * Find a playable source for video days inside the article HTML that ships
+ * with the API response (`basic_html`) — an og:video meta, a direct .mp4, or
+ * a YouTube/Vimeo embed. Returns null when nothing embeddable exists.
+ */
+function extractVideoSource(html) {
+  if (typeof html !== 'string' || !html) return null;
+  const meta = (key) => {
+    const tag = html.match(new RegExp(`<meta[^>]*?(?:property|name)=["']${key}["'][^>]*>`, 'i'));
+    if (!tag) return null;
+    const c = tag[0].match(/content=["']([^"']+)["']/i);
+    return c ? c[1] : null;
+  };
+  for (const key of ['og:video:secure_url', 'og:video:url', 'og:video']) {
+    const v = meta(key);
+    if (v && /^https?:\/\//.test(v)) return v;
+  }
+  let m =
+    html.match(/<source[^>]+src=["']([^"']+\.mp4[^"']*)/i) ||
+    html.match(/<video[^>]+src=["']([^"']+\.mp4[^"']*)/i);
+  if (m) return m[1];
+  m =
+    html.match(/youtube\.com\/embed\/([\w-]+)/) ||
+    html.match(/youtube\.com\/watch\?v=([\w-]+)/) ||
+    html.match(/youtu\.be\/([\w-]+)/);
+  if (m) return `https://www.youtube.com/embed/${m[1]}`;
+  m = html.match(/player\.vimeo\.com\/video\/(\d+)/);
+  if (m) return `https://player.vimeo.com/video/${m[1]}`;
+  return null;
+}
+
+/**
  * The new APOD API returns a JSON array for list routes (a single object for
  * the /{YYMMDD} route), for images `url` points at an HTML article page while
- * `hdurl` holds the actual image file — swap them so <img src> works — and the
- * text fields arrive as HTML that must be flattened to plain text.
+ * `hdurl` holds the actual image file — swap them so <img src> works — the
+ * text fields arrive as HTML that must be flattened to plain text, and video
+ * days get a playable `videoSrc` extracted from the embedded article HTML.
  */
 function normalizeApod(item) {
   if (!item) return null;
@@ -140,6 +172,7 @@ function normalizeApod(item) {
   out.explanation = stripHtml(out.explanation);
   out.copyright = stripHtml(out.copyright);
   if (out.media_type === 'image' && out.hdurl) out.url = out.hdurl;
+  if (out.media_type !== 'image') out.videoSrc = extractVideoSource(out.basic_html);
   return out;
 }
 
