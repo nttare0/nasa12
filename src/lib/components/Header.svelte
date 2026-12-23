@@ -78,7 +78,7 @@
       </a>
       <button
         type="button"
-        class="ml-auto grid size-8 place-items-center rounded-md border border-line bg-surface-2 text-muted-foreground transition-colors hover:border-line-strong hover:text-foreground"
+        class="ml-auto grid size-9 place-items-center rounded-md border border-line bg-surface-2 text-muted-foreground transition-colors hover:border-line-strong hover:text-foreground"
         onclick={toggleTheme}
         aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
         title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}

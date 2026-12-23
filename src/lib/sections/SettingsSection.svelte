@@ -50,7 +50,7 @@
   <div class="mx-auto flex max-w-2xl flex-col gap-4">
     <!-- API key -->
     <Card class="gap-4 p-6">
-      <div class="flex items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
         <h2 class="flex items-center gap-2.5 font-heading text-lg font-semibold">
           <KeyRoundIcon class="size-5 text-primary" />
           API Key

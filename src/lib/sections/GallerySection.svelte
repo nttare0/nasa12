@@ -135,7 +135,7 @@
       text="No images found for this date range. Try selecting different dates — the archive starts from June 16, 1995."
     />
   {:else if status === 'ready'}
-    <div class="mb-3 flex items-baseline justify-between gap-3 px-0.5">
+    <div class="mb-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-0.5">
       <h2 class="text-[0.9375rem] font-semibold tracking-[-0.01em]">
         {images.length} {images.length === 1 ? 'image' : 'images'}
       </h2>
