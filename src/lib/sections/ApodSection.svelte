@@ -140,7 +140,7 @@
         {/if}
         <div class="apod-caption" class:apod-caption--top={apod.media_type !== 'image'}>
           <time
-            class="rounded-full bg-accent-soft px-2.5 py-1 font-mono text-[0.6875rem] font-medium text-accent-foreground"
+            class="shrink-0 rounded-full bg-accent-soft px-2.5 py-1 font-mono text-[0.6875rem] font-medium text-accent-foreground"
             datetime={apod.date}
           >
             {formatDisplayDate(apod.date)}
@@ -153,7 +153,7 @@
 
       <div class="apod-text flex min-w-0 flex-col gap-4 p-6 max-sm:p-5">
         <h2 class="text-xl font-semibold tracking-tight">{apod.title || 'Untitled'}</h2>
-        <p class="flex-1 break-words text-sm leading-7 text-muted-foreground lg:columns-2 lg:gap-6">
+        <p class="flex-1 break-words text-sm leading-7 text-muted-foreground xl:columns-2 xl:gap-6">
           {apod.explanation || 'No description available.'}
         </p>
         <div class="flex flex-col gap-2 border-t border-line pt-4">
@@ -191,7 +191,7 @@
             max={todayStr()}
             onchange={onDatePicked}
             aria-label="Jump to any date"
-            class="mt-0.5 h-9 w-40 px-2 text-center font-mono text-sm font-semibold tabular-nums max-sm:w-36"
+            class="mt-0.5 h-9 w-44 px-2 text-center font-mono font-semibold tabular-nums"
           />
         </div>
         <span class="h-px w-8 bg-line-strong max-sm:hidden" aria-hidden="true"></span>

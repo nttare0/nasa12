@@ -247,7 +247,7 @@
 	html {
 		-webkit-text-size-adjust: 100%;
 		scroll-behavior: smooth;
-		scroll-padding-block-start: 5rem;
+		scroll-padding-block-start: 6.5rem;
 	}
 
 	body {
@@ -347,7 +347,7 @@
 }
 .main {
 	padding: 1.25rem 0 1rem;
-	min-height: calc(100vh - 6.5rem - 120px);
+	min-height: calc(100dvh - 6.5rem - 120px);
 }
 
 /* ---------- Blueprint grid (hero / empty backdrops) ---------- */
@@ -407,26 +407,6 @@
 	border: 1px solid var(--ds-border-default);
 	border-radius: var(--radius-container);
 }
-/* Desktop: keep header + hero + timeline + tip on one screen — the hero
-   absorbs the remaining viewport height and the text column scrolls
-   internally when the explanation is long. */
-@media (min-width: 861px) {
-	.apod-hero {
-		height: calc(100dvh - 345px);
-		min-height: 300px;
-	}
-	.apod-hero > * {
-		min-height: 0;
-	}
-	.apod-text {
-		overflow-y: auto;
-	}
-	.apod-media,
-	.apod-media img,
-	.apod-media video {
-		min-height: 0;
-	}
-}
 .apod-media {
 	position: relative;
 	background: #000;
@@ -465,6 +445,27 @@
 	justify-content: space-between;
 	align-items: end;
 	gap: 12px;
+}
+
+/* Desktop: keep header + hero + timeline + tip on one screen — the hero
+   absorbs the remaining viewport height and the text column scrolls
+   internally when the explanation is long. */
+@media (min-width: 861px) {
+	.apod-hero {
+		height: calc(100dvh - 345px);
+		min-height: 300px;
+	}
+	.apod-hero > * {
+		min-height: 0;
+	}
+	.apod-text {
+		overflow-y: auto;
+	}
+	.apod-media,
+	.apod-media img,
+	.apod-media video {
+		min-height: 0;
+	}
 }
 
 /* ---------- Filter panels ---------- */
