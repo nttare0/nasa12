@@ -9,6 +9,8 @@
   import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
   import ExternalLinkIcon from '@lucide/svelte/icons/external-link';
   import PlayIcon from '@lucide/svelte/icons/play';
+  import CalendarIcon from '@lucide/svelte/icons/calendar';
+  import { Input } from '$lib/components/ui/input/index.js';
 
   let { initialDate = null, onDateChange = null, onOpenSettings = null } = $props();
 
@@ -43,6 +45,21 @@
   function next() {
     const d = addDays(currentDate, 1);
     if (d <= todayStr()) load(d);
+  }
+
+  // Jump to an arbitrary archive date (e.g. 2017-02-02) from the timeline field.
+  function onDatePicked(e) {
+    const v = e.currentTarget.value;
+    if (!v) {
+      // Ignore a cleared field — snap back to the date we're showing.
+      e.currentTarget.value = currentDate;
+      return;
+    }
+    if (v < APOD_MIN_DATE || v > todayStr()) {
+      e.currentTarget.value = currentDate;
+      return;
+    }
+    if (v !== currentDate) load(v);
   }
 
   // Keyboard navigation while this section is visible.
@@ -167,9 +184,15 @@
         <span class="h-px w-8 bg-line-strong max-sm:hidden" aria-hidden="true"></span>
         <div>
           <span class="block font-mono text-[0.625rem] tracking-[0.16em] text-muted-2 uppercase">Showing</span>
-          <time class="text-sm font-semibold" datetime={currentDate}>
-            {formatDisplayDate(currentDate)}
-          </time>
+          <Input
+            type="date"
+            value={currentDate}
+            min={APOD_MIN_DATE}
+            max={todayStr()}
+            onchange={onDatePicked}
+            aria-label="Jump to any date"
+            class="mt-0.5 h-9 w-40 px-2 text-center font-mono text-sm font-semibold tabular-nums max-sm:w-36"
+          />
         </div>
         <span class="h-px w-8 bg-line-strong max-sm:hidden" aria-hidden="true"></span>
       </div>
@@ -179,7 +202,7 @@
       </Button>
     </nav>
     <p class="mt-2 text-center text-xs text-muted-2">
-      Tip: use <Kbd class="mx-0.5">←</Kbd> <Kbd class="mx-0.5">→</Kbd> arrow keys to browse days
+      Tip: use <Kbd class="mx-0.5">←</Kbd> <Kbd class="mx-0.5">→</Kbd> to browse days, or pick any date in the field above
     </p>
   {/if}
 </section>
